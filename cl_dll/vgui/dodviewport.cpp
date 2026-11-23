@@ -107,7 +107,7 @@ CMenuPanel *DoDViewport::ShowMOTDMenu( void )
 	}
 
 	m_pMOTD->Reset();
-	m_pMOTD->Activate( m_szServerName[0] ? m_szServerName : "Half-Life", gHUD.m_MOTD.m_szMOTD );
+	m_pMOTD->Activate( m_szServerName[0] ? m_szServerName : "Half-Life", m_szMOTD );
 
 	return m_pMOTD;
 }
@@ -252,18 +252,10 @@ VGuiLibraryTeamInfo_t DoDViewport::GetPlayerTeamInfo( int teamIndex )
 {
 	VGuiLibraryTeamInfo_t info;
 
-	memset( &info, 0, sizeof( info ) );
+	if( m_pScoreBoard )
+		return m_pScoreBoard->GetPlayerTeamInfo( teamIndex );
 
-	if( teamIndex >= 0 && teamIndex <= MAX_TEAMS )
-	{
-		info.name = g_TeamInfo[teamIndex].name;
-		info.frags = g_TeamInfo[teamIndex].frags;
-		info.deaths = g_TeamInfo[teamIndex].deaths;
-		info.ping = g_TeamInfo[teamIndex].ping;
-		info.players = g_TeamInfo[teamIndex].players;
-		info.packetloss = g_TeamInfo[teamIndex].packetloss;
-		info.teamnumber = g_TeamInfo[teamIndex].teamnumber;
-	}
+	memset( &info, 0, sizeof( info ) );
 
 	return info;
 }

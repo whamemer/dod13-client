@@ -151,7 +151,7 @@ void SpectatorMenu( void )
 
 void ToggleScores( void )
 {
-	if( gHUD.UseVguiScoreBoard() && gViewPort )
+	if( gViewPort )
 	{
 		if( gViewPort->IsScoreBoardVisible() )
 		{
@@ -161,12 +161,6 @@ void ToggleScores( void )
 		{
 			gViewPort->ShowScoreBoard();
 		}
-		return;
-	}
-	if (gHUD.m_Scoreboard.m_iShowscoresHeld) {
-		gHUD.m_Scoreboard.UserCmd_HideScores();
-	} else {
-		gHUD.m_Scoreboard.UserCmd_ShowScores();
 	}
 }
 

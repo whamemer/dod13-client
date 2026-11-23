@@ -291,56 +291,6 @@ private:
 	float m_flPreviousMapScale;
 };
 
-class CHudMOTD : public CHudBase
-{
-public:
-	int Init( void );
-	int VidInit( void );
-	int Draw( float flTime );
-	void Reset( void );
-
-	bool HandleMOTDMessage( const char *pszName, int iSize, void *pbuf );
-	void Scroll( int dir );
-	void Scroll( float amount );
-	float scroll;
-	bool m_bShow;
-
-	char m_szMOTD[MAX_MOTD_LENGTH];
-protected:
-	static int MOTD_DISPLAY_TIME;
-
-	int m_iLines;
-	int m_iMaxLength;
-};
-
-class CHudScoreboard : public CHudBase
-{
-public:
-	int Init( void );
-	void InitHUDData( void );
-	int VidInit( void );
-	int Draw( float flTime );
-	int DrawPlayers( int xoffset, float listslot, int nameoffset = 0, const char *team = NULL ); // returns the ypos where it finishes drawing
-	CHudUserCmd( ShowScores );
-	CHudUserCmd( HideScores );
-	CHudMsgFunc( ScoreInfo );
-	CHudMsgFunc( TeamInfo );
-	CHudMsgFunc( TeamScore );
-	CHudMsgFunc( TeamScores );
-	CHudMsgFunc( TeamNames );
-	void DeathMsg( int killer, int victim );
-	void RebuildTeams();
-	void UpdateTeams();
-	int BestTeam();
-
-	int m_iNumTeams;
-
-	int m_iLastKilledBy;
-	int m_fLastKillTime;
-	int m_iPlayerNum;
-	int m_iShowscoresHeld;
-};
-
 //
 //-----------------------------------------------------
 //
@@ -413,20 +363,6 @@ struct extra_player_info_t
 	bool dead;
 };
 
-struct team_info_t
-{
-	char name[MAX_TEAM_NAME];
-	short frags;
-	short deaths;
-	short ping;
-	short packetloss;
-	short ownteam;
-	short players;
-	int already_drawn;
-	int scores_overriden;
-	int teamnumber;
-};
-
 extern hud_player_info_t	g_PlayerInfoList[MAX_PLAYERS + 1];	   // player info from the engine
 extern extra_player_info_t  g_PlayerExtraInfo[MAX_PLAYERS + 1];   // additional player info sent directly to the client dll
 
@@ -443,7 +379,6 @@ typedef struct pmodel_fx_s
 } pmodel_fx_t;
 
 extern pmodel_fx_t			g_PModelFxInfo[MAX_PLAYERS + 1];
-extern team_info_t			g_TeamInfo[MAX_TEAMS + 1];
 extern int					g_IsSpectator[MAX_PLAYERS + 1];
 
 //
@@ -1244,21 +1179,12 @@ public:
 	void SetRecoilAmount( float flPitchRecoil, float flYawRecoil );
 	void PopRecoil( float frametime, float &flPitchRecoil, float &flYawRecoil );
 
-	// hlsdk-portable leftovers (freevgui scoreboard/MOTD, HL-only HUD elements, HD HUD)
+	// hlsdk-portable leftovers (HL-only HUD elements, HD HUD)
 	int		m_iMaxRes;
 	int		m_iHudNumbersYOffset;
 	cvar_t  *m_pAllowHD;
-	cvar_t  *m_pCvarMOTDVGUI;
-	cvar_t  *m_pCvarScoreboardVGUI;
-	int m_iNoConsolePrint;
-
-	CHudScoreboard	m_Scoreboard;
-	CHudMOTD	m_MOTD;
 
 	void GetAllPlayersInfo( void );
-
-	bool UseVguiMOTD();
-	bool UseVguiScoreBoard();
 };
 
 class Element

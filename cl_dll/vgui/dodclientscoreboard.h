@@ -49,6 +49,9 @@ public:
 	void SetExtraScoreBoardInfo( int teamIndex, int score );
 	int GetTeamScore( int teamIndex );
 
+	// the totals of a team, the index is the number of the team (1 allies, 2 axis, 3 spectators)
+	VGuiLibraryTeamInfo_t GetPlayerTeamInfo( int teamIndex );
+
 	// The wheel of the mouse scrolls the list when it does not fit
 	void ScrollByWheel( int iDelta );
 

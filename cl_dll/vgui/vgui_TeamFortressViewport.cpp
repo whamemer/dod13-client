@@ -450,6 +450,8 @@ TeamFortressViewport::TeamFortressViewport( int x, int y, int wide, int tall ) :
 	m_pMapBriefing = NULL;
 	m_pCurrentMenu = NULL;
 	m_pCurrentCommandMenu = NULL;
+	m_szMOTD[0] = '\0';
+	m_iGotAllMOTD = TRUE;
 
 	Initialize();
 	addInputSignal( new CViewPortInputHandler );
@@ -1650,13 +1652,27 @@ CMenuPanel *TeamFortressViewport::ShowSpectatorHelp( void )
 	return m_pSpecHelp;
 }
 
-void TeamFortressViewport::ShowMOTD()
+int TeamFortressViewport::MsgFunc_MOTD( const char *pszName, int iSize, void *pbuf )
 {
+	if( m_iGotAllMOTD )
+		m_szMOTD[0] = '\0';
+
+	BEGIN_READ( pbuf, iSize );
+
+	m_iGotAllMOTD = READ_BYTE();
+
+	int roomInArray = sizeof( m_szMOTD ) - strlen( m_szMOTD ) - 1;
+
+	strncat( m_szMOTD, READ_STRING(), roomInArray >= 0 ? roomInArray : 0 );
+	m_szMOTD[sizeof( m_szMOTD ) - 1] = '\0';
+
 	// don't show MOTD for HLTV spectators
-	if( !gEngfuncs.IsSpectateOnly() )
+	if( m_iGotAllMOTD && !gEngfuncs.IsSpectateOnly() )
 	{
 		ShowVGUIMenu( MENU_INTRO );
 	}
+
+	return 1;
 }
 
 int TeamFortressViewport::MsgFunc_RandomPC( const char *pszName, int iSize, void *pbuf )

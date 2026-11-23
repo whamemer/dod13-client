@@ -130,14 +130,12 @@ set (CLDLL_SOURCES
 	input_xash3d.cpp
 	menu.cpp
 	message.cpp
-	MOTD.cpp
 	parsemsg.cpp
 	../pm_shared/pm_debug.cpp
 	../pm_shared/pm_math.cpp
 	../pm_shared/pm_shared.cpp
 	saytext.cpp
 	scope.cpp
-	scoreboard.cpp
 	status_icons.cpp
 	statusbar.cpp
 	studio_util.cpp

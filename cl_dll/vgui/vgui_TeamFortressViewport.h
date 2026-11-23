@@ -354,7 +354,7 @@ public:
 	// Message Handlers
 	CHudMsgFunc( TeamNames );
 	virtual CHudMsgFunc( VGUIMenu );
-	void ShowMOTD();
+	CHudMsgFunc( MOTD );
 	CHudMsgFunc( RandomPC );
 	CHudMsgFunc( ServerName );
 	CHudMsgFunc( Spectator );
@@ -383,6 +383,8 @@ public:
 	CDoDTextWindow *m_pSpecHelp;
 	CDoDTextWindow *m_pMapBriefing;
 	char			m_szServerName[ MAX_SERVERNAME_LENGTH ];
+	char			m_szMOTD[ MAX_MOTD_LENGTH ];
+	int				m_iGotAllMOTD;
 };
 
 //============================================================

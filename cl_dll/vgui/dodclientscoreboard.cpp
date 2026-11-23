@@ -157,6 +157,44 @@ int ScorePanel::GetTeamScore( int teamIndex )
 	return -1;
 }
 
+// The original keeps the table in m_TeamInfo and fills it in UpdateTeamInfo while the scoreboard is shown, so the
+// score of the TeamScore message was lost until the scoreboard had been opened; the totals are counted here each time
+VGuiLibraryTeamInfo_t ScorePanel::GetPlayerTeamInfo( int teamIndex )
+{
+	VGuiLibraryTeamInfo_t info;
+
+	memset( &info, 0, sizeof( info ) );
+
+	if( teamIndex < 1 || teamIndex > 3 )
+		return info;
+
+	for( int i = 1; i < MAX_PLAYERS; i++ )
+	{
+		gEngfuncs.pfnGetPlayerInfo( i, &g_PlayerInfoList[i] );
+
+		if( !g_PlayerInfoList[i].name || g_PlayerExtraInfo[i].teamnumber != teamIndex )
+			continue;
+
+		info.ping += g_PlayerInfoList[i].ping;
+		info.packetloss += g_PlayerInfoList[i].packetloss;
+		info.frags += g_PlayerExtraInfo[i].frags;
+		info.deaths += g_PlayerExtraInfo[i].deaths;
+		info.players++;
+		info.teamnumber = teamIndex;
+	}
+
+	if( info.players > 0 )
+	{
+		info.ping /= info.players;
+		info.packetloss /= info.players;
+	}
+
+	if( gViewPort )
+		info.name = gViewPort->GetTeamName( teamIndex );
+
+	return info;
+}
+
 void ScorePanel::Initialize( void )
 {
 	m_iNumLines = 0;

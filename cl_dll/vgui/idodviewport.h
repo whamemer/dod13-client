@@ -22,7 +22,7 @@ struct ExtraScoreBoardInfo
 	int score;
 };
 
-// the same as team_info_t of the HUD, the layout is from public/cl_dll/IVGuiClientDll.h of the original
+// the layout is from public/cl_dll/IVGuiClientDll.h of the original
 typedef struct
 {
 	const char *name;

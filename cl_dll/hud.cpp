@@ -71,7 +71,6 @@ hud_player_info_t	 g_PlayerInfoList[MAX_PLAYERS+1];	   // player info from the e
 extra_player_info_t  g_PlayerExtraInfo[MAX_PLAYERS+1];   // additional player info sent directly to the client dll
 
 pmodel_fx_t g_PModelFxInfo[MAX_PLAYERS+1];
-team_info_t		g_TeamInfo[MAX_TEAMS + 1];
 int		g_IsSpectator[MAX_PLAYERS+1];
 
 #include "vgui/dodclientscoreboard.h"
@@ -218,20 +217,11 @@ void __CmdFunc_ForceCloseCommandMenu( void )
 	}
 }
 
-int __MsgFunc_MOTD(const char *pszName, int iSize, void *pbuf)
+int __MsgFunc_MOTD( const char *pszName, int iSize, void *pbuf )
 {
-	bool finished = gHUD.m_MOTD.HandleMOTDMessage(pszName, iSize, pbuf);
-	if (finished)
-	{
-		if (gHUD.UseVguiMOTD() && gViewPort)
-		{
-			gViewPort->ShowMOTD();
-			return 1;
-		}
-
-		gHUD.m_MOTD.m_bShow = true;
-	}
-	return 1;
+	if (gViewPort)
+		return gViewPort->MsgFunc_MOTD( pszName, iSize, pbuf );
+	return 0;
 }
 
 int __MsgFunc_RandomPC( const char *pszName, int iSize, void *pbuf )
@@ -481,8 +471,6 @@ void CHud::Init( void )
 	hud_textmode = CVAR_CREATE ( "hud_textmode", "0", FCVAR_ARCHIVE );
 	m_pAllowHD = CVAR_CREATE ( "hud_allow_hd", "0", FCVAR_ARCHIVE );
 	cl_viewbob = CVAR_CREATE( "cl_viewbob", "1", FCVAR_ARCHIVE );
-	m_pCvarMOTDVGUI = CVAR_CREATE("cl_motd_vgui", "1", FCVAR_ARCHIVE);
-	m_pCvarScoreboardVGUI = CVAR_CREATE("cl_scoreboard_vgui", "1", FCVAR_ARCHIVE);
 
 	m_pSpriteList = NULL;
 
@@ -530,9 +518,6 @@ void CHud::Init( void )
 	m_VGUI2Print.Init();
 
 	GetClientVoiceMgr()->Init(&g_VoiceStatusHelper, (vgui::Panel**)&gViewPort);
-
-	m_MOTD.Init();
-	m_Scoreboard.Init();
 
 	// the safe area of the screen: the elements at an edge are moved from it
 	HUD_SafeAreaInit();
@@ -772,9 +757,6 @@ void CHud::VidInit( void )
 	GetClientVoiceMgr()->VidInit();
 	m_Spectator.VidInit();
 	m_VGUI2Print.VidInit();
-
-	m_MOTD.VidInit();
-	m_Scoreboard.VidInit();
 
 	m_iSensLevel = 0;
 }
@@ -1552,20 +1534,6 @@ void CHud::GetAllPlayersInfo()
 	for( int i = 1; i < MAX_PLAYERS; i++ )
 	{
 		GetPlayerInfo( i, &g_PlayerInfoList[i] );
-
-		if( g_PlayerInfoList[i].thisplayer )
-		{
-			m_Scoreboard.m_iPlayerNum = i;  // !!!HACK: this should be initialized elsewhere... maybe gotten from the engine
-		}
 	}
 }
 
-bool CHud::UseVguiMOTD()
-{
-	return m_pCvarMOTDVGUI && m_pCvarMOTDVGUI->value;
-}
-
-bool CHud::UseVguiScoreBoard()
-{
-	return m_pCvarScoreboardVGUI && m_pCvarScoreboardVGUI->value;
-}

@@ -167,8 +167,7 @@ int CHud::Redraw( float flTime, int intermission )
 			m_iIntermission = intermission;
 			gViewPort->HideCommandMenu();
 			gViewPort->HideVGUIMenu();
-			if (UseVguiScoreBoard())
-				gViewPort->ShowScoreBoard();
+			gViewPort->ShowScoreBoard();
 			gViewPort->UpdateSpectatorPanel();
 			// Take a screenshot if the client's got the cvar set
 			if( hud_takesshots && hud_takesshots->value != 0 )

@@ -241,8 +241,6 @@ int CHudDeathNotice::MsgFunc_DeathMsg( const char *pszName, int iSize, void *pbu
 	else
 		strcpy( killedwith, "d_world" );
 
-	gHUD.m_Scoreboard.DeathMsg( killer, victim );
-
 	gHUD.m_Spectator.DeathMessage( victim );
 
 	for( i = 0; i < MAX_DEATHNOTICES; i++ )

@@ -121,8 +121,8 @@ HOOK_MESSAGE( Health );
 DECLARE_MESSAGE( m_Icons, Health );
 
 // the same for console commands
-HOOK_COMMAND( "+showscores", ShowScores );
-DECLARE_COMMAND( m_Scoreboard, ShowScores );
+HOOK_COMMAND( "slot1", Slot1 );
+DECLARE_COMMAND( m_Ammo, Slot1 );
 ```
 
 `DECLARE_MESSAGE( y, x )` expects a member `y` of `CHud` with a method `MsgFunc_x`, and `DECLARE_COMMAND( y, x )` a method
@@ -184,8 +184,6 @@ userinfo (`FCVAR_USERINFO`).
 | `hud_takesshots` | 0 | A | Take a screenshot at the end of every round. |
 | `cl_autoreload` | 1 | A, U | Reload automatically when the clip is empty. |
 | `cl_hudfont` | 1 | A | Registered as in the original; not read by the client. |
-| `cl_scoreboard_bg` | 1 | A | Background of the plain text scoreboard. |
-| `cl_showpacketloss` | 0 | A | Show the packet loss column in the scoreboard. |
 | `dodcredits` | 0 | A | Registered as in the original; the `credits` command shows the credits on the screen. |
 
 ### Map and spectator
@@ -249,8 +247,6 @@ the map is shown, see `FOG_MINIMAP_FIX` in [Fixes of the bugs of the original ga
 
 | Cvar | Default | Flags | Effect |
 |------|---------|-------|--------|
-| `cl_motd_vgui` | 1 | A | 1 shows the MOTD as a VGUI window, 0 as plain text in the HUD. |
-| `cl_scoreboard_vgui` | 1 | A | 1 shows the VGUI scoreboard, 0 the text one of the HUD. |
 | `_ah` | 1 | A, U | Registered as in the original (userinfo); the client does not read it. |
 
 The engine cvars `vgui_utf8` and `con_fontscale` / `hud_fontscale` affect the menus; see the VGUI section.
@@ -268,7 +264,7 @@ The engine cvars `vgui_utf8` and `con_fontscale` / `hud_fontscale` affect the me
 | `centerview` | Reset the view pitch. |
 | `credits` | Show the credits on the screen. |
 | `slot1` ... `slot10`, `slot0` (the same as `slot10`), `invnext`, `invprev`, `cancelselect` | Weapon selection. |
-| `togglescores` | Show the scoreboard if it is hidden and hide it if it is shown (the VGUI one, or the text one of the HUD with `cl_scoreboard_vgui 0`). |
+| `togglescores` | Show the scoreboard if it is hidden and hide it if it is shown. |
 | `hud_saytext` | Turn the chat on or off. |
 | `spec_mode`, `spec_decal`, `spec_menu`, `spec_help`, `spec_autodirector`, `spec_drawnames`, `spec_drawcone`, `spec_drawstatus` | Spectator. |
 | `thirdperson`, `firstperson`, `+camin`, `+camout`, `+camdistance`, ... | Third person camera. |
@@ -510,11 +506,6 @@ older `DrawHudString` use the same font.
 
 To print a new localized message from the HUD, add the token to `dod_english.txt` and call `VGUI2HudPrint` with it.
 
-### Fallbacks for a build or a user without the VGUI panels
-
-`cl_motd_vgui 0` shows the MOTD as plain text in the HUD (`MOTD.cpp`) and `cl_scoreboard_vgui 0` uses the text scoreboard of the
-HUD (`scoreboard.cpp`). Both are the hlsdk-portable classes, kept for this.
-
 ### What is not restored
 
 * Right click on a row of the scoreboard (spectate this player) and the voice icon next to a name.
@@ -688,8 +679,8 @@ HOOK_MESSAGE( Health );
 DECLARE_MESSAGE( m_Icons, Health );
 
 // то же для консольных команд
-HOOK_COMMAND( "+showscores", ShowScores );
-DECLARE_COMMAND( m_Scoreboard, ShowScores );
+HOOK_COMMAND( "slot1", Slot1 );
+DECLARE_COMMAND( m_Ammo, Slot1 );
 ```
 
 `DECLARE_MESSAGE( y, x )` ожидает член `y` класса `CHud` с методом `MsgFunc_x`, а `DECLARE_COMMAND( y, x )` метод
@@ -751,8 +742,6 @@ userinfo (`FCVAR_USERINFO`).
 | `hud_takesshots` | 0 | A | Делать скриншот в конце каждого раунда. |
 | `cl_autoreload` | 1 | A, U | Перезаряжать автоматически, когда обойма пуста. |
 | `cl_hudfont` | 1 | A | Зарегистрирована, как в оригинале; клиент её не читает. |
-| `cl_scoreboard_bg` | 1 | A | Фон простой текстовой таблицы счёта. |
-| `cl_showpacketloss` | 0 | A | Показывать столбец потери пакетов в таблице счёта. |
 | `dodcredits` | 0 | A | Зарегистрирована, как в оригинале; команда `credits` показывает титры на экране. |
 
 ### Карта и наблюдатель
@@ -816,8 +805,6 @@ userinfo (`FCVAR_USERINFO`).
 
 | Cvar | Умолчание | Флаги | Действие |
 |------|-----------|-------|----------|
-| `cl_motd_vgui` | 1 | A | 1 показывает MOTD окном VGUI, 0 простым текстом в HUD. |
-| `cl_scoreboard_vgui` | 1 | A | 1 показывает таблицу счёта VGUI, 0 текстовую таблицу HUD. |
 | `_ah` | 1 | A, U | Зарегистрирована, как в оригинале (userinfo); клиент её не читает. |
 
 Cvar движка `vgui_utf8` и `con_fontscale` / `hud_fontscale` влияют на меню; см. раздел про VGUI.
@@ -835,7 +822,7 @@ Cvar движка `vgui_utf8` и `con_fontscale` / `hud_fontscale` влияют 
 | `centerview` | Сбросить наклон вида. |
 | `credits` | Показать титры на экране. |
 | `slot1` ... `slot10`, `slot0` (то же, что `slot10`), `invnext`, `invprev`, `cancelselect` | Выбор оружия. |
-| `togglescores` | Показывает таблицу счёта, если она скрыта, и скрывает, если показана (VGUI-таблицу или текстовую таблицу HUD при `cl_scoreboard_vgui 0`). |
+| `togglescores` | Показывает таблицу счёта, если она скрыта, и скрывает, если показана. |
 | `hud_saytext` | Включает или выключает чат. |
 | `spec_mode`, `spec_decal`, `spec_menu`, `spec_help`, `spec_autodirector`, `spec_drawnames`, `spec_drawcone`, `spec_drawstatus` | Наблюдатель. |
 | `thirdperson`, `firstperson`, `+camin`, `+camout`, `+camdistance`, ... | Камера от третьего лица. |
@@ -1093,11 +1080,6 @@ HTML-элемент и `IViewPort` из `game_controls`. В Xash3D FWGS нет V
 `DrawHudString` использовать тот же шрифт.
 
 Чтобы вывести из HUD новое локализованное сообщение, добавьте токен в `dod_english.txt` и вызовите `VGUI2HudPrint` с ним.
-
-### Запасные варианты для сборки или пользователя без панелей VGUI
-
-`cl_motd_vgui 0` показывает MOTD простым текстом в HUD (`MOTD.cpp`), а `cl_scoreboard_vgui 0` использует текстовую таблицу счёта
-HUD (`scoreboard.cpp`). Оба это классы hlsdk-portable, оставленные для этого.
 
 ### Что не восстановлено
 
