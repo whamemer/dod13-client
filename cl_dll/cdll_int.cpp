@@ -202,6 +202,9 @@ int DLLEXPORT Initialize( cl_enginefunc_t *pEnginefuncs, int iVersion )
 	gEngfuncs.pfnRegisterVariable( "cl_game_build_commit", g_VCSInfo_Commit, 0 );
 	gEngfuncs.pfnRegisterVariable( "cl_game_build_branch", g_VCSInfo_Branch, 0 );
 
+	// the release and the commit of the client in the log (git describe: "v1.0.2" for a release, "v1.0.2-3-g1234abc" after it)
+	gEngfuncs.Con_Printf( "dod13-client %s (%s)\n", g_VCSInfo_Commit, g_VCSInfo_Branch );
+
 	return 1;
 }
 
