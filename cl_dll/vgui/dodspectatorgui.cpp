@@ -707,6 +707,52 @@ void CDoDSpectatorInsetBox::paintBackground( void )
 }
 
 //-----------------------------------------------------------------------------
+// The label of the player: the name keeps its color codes when hud_colored is set
+//-----------------------------------------------------------------------------
+CDoDSpectatorPlayerLabel::CDoDSpectatorPlayerLabel( void ) : Label( "", 0, 0, 10, 10 )
+{
+	m_szText[0] = '\0';
+}
+
+// The text of the label is set after its font, the size of the text of VGUI1 is made when it is set
+void CDoDSpectatorPlayerLabel::SetPlayerText( const char *pszText )
+{
+	char szText[sizeof( m_szText )];
+
+	DoD_ConvertText( pszText, m_szText, sizeof( m_szText ), HUD_ShowColorCodes() );
+	HUD_StripColorCodes( m_szText, szText, sizeof( szText ) );
+
+	setFont( DoD_GetMenuFont( DODFONT_SCORE ) );
+	setText( "%s", szText );
+}
+
+void CDoDSpectatorPlayerLabel::paint( void )
+{
+	int tx0, ty0, tx1, ty1;
+	int ix0, iy0, ix1, iy1;
+	int minX, minY, maxX, maxY;
+	int r, g, b, a;
+	int iWide, iTall;
+	char szPart[sizeof( m_szText )];
+	const char *pszText = m_szText;
+	vgui::Font *pFont = DoD_GetMenuFont( DODFONT_SCORE );
+
+	// the place of the text without the codes, the text image of the label is drawn there
+	computeAlignment( tx0, ty0, tx1, ty1, ix0, iy0, ix1, iy1, minX, minY, maxX, maxY );
+	getFgColor( r, g, b, a );
+
+	drawSetTextFont( pFont );
+
+	while( DoD_NextColorPart( pszText, szPart, sizeof( szPart ), r, g, b ) )
+	{
+		drawSetTextColor( r, g, b, a );
+		drawPrintText( tx0, ty0, szPart, (int)strlen( szPart ) );
+		pFont->getTextSize( szPart, iWide, iTall );
+		tx0 += iWide;
+	}
+}
+
+//-----------------------------------------------------------------------------
 // The GUI
 //-----------------------------------------------------------------------------
 CDoDSpectatorGUI::CDoDSpectatorGUI( int x, int y, int wide, int tall ) : Panel( x, y, wide, tall )
@@ -743,7 +789,8 @@ CDoDSpectatorGUI::CDoDSpectatorGUI( int x, int y, int wide, int tall ) : Panel( 
 	m_pReinforcementsLabel = CreateLabel( vgui::Label::a_north );
 	m_pTimerLabel = CreateLabel( vgui::Label::a_west );
 	m_pExtraInfo = CreateLabel( vgui::Label::a_west );
-	m_pPlayerLabel = CreateLabel( vgui::Label::a_center );
+	m_pPlayerLabel = new CDoDSpectatorPlayerLabel();
+	InitLabel( m_pPlayerLabel, vgui::Label::a_center );
 
 	char szText[64];
 
@@ -829,8 +876,11 @@ CDoDSpectatorGUI::~CDoDSpectatorGUI()
 
 vgui::Label *CDoDSpectatorGUI::CreateLabel( vgui::Label::Alignment alignment )
 {
-	vgui::Label *pLabel = new vgui::Label( "", 0, 0, 10, 10 );
+	return InitLabel( new vgui::Label( "", 0, 0, 10, 10 ), alignment );
+}
 
+vgui::Label *CDoDSpectatorGUI::InitLabel( vgui::Label *pLabel, vgui::Label::Alignment alignment )
+{
 	pLabel->setParent( this );
 	pLabel->setFont( DoD_GetMenuFont( DODFONT_SCORE ) );
 	pLabel->setPaintBackgroundEnabled( false );
@@ -945,7 +995,7 @@ void CDoDSpectatorGUI::Activate( void )
 	setVisible( true );
 
 	m_pPlayerLabel->setVisible( true );
-	SetLabelText( m_pPlayerLabel, "" );
+	m_pPlayerLabel->SetPlayerText( "" );
 
 	m_pBottomBar->setVisible( false );
 	m_pBannerImage->setVisible( true );
@@ -979,7 +1029,7 @@ void CDoDSpectatorGUI::HideGUI( void )
 	setVisible( false );
 
 	m_pPlayerLabel->setVisible( true );
-	SetLabelText( m_pPlayerLabel, "" );
+	m_pPlayerLabel->SetPlayerText( "" );
 
 	m_pInsetBox->setVisible( false );
 	m_pBottomBar->setVisible( false );
@@ -1172,7 +1222,7 @@ void CDoDSpectatorGUI::Update( const char *pszPlayer, int iPlayerNum, int iUser1
 
 	GetPlayerLabelText( iPlayerNum, szPlayerText, sizeof( szPlayerText ) );
 	SetPlayerText( szPlayerText );
-	SetLabelText( m_pPlayerLabel, szPlayerText );
+	m_pPlayerLabel->SetPlayerText( szPlayerText );
 
 	if( bSpectateOnly )
 	{
