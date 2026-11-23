@@ -178,7 +178,29 @@ void DoD_ConvertText( const char *pszText, char *pszDest, int iDestSize, bool bC
 	pszDest[iLength] = '\0';
 }
 
-void DoD_GetLocalized( const char *pszToken, char *pszDest, int iDestSize )
+bool DoD_NextColorPart( const char *&pszText, char *pszPart, int iPartSize, int &r, int &g, int &b )
+{
+	int iLength = 0;
+
+	while( IsColorString( pszText ) )
+	{
+		int iIndex = ColorIndex( pszText[1] );
+
+		r = g_ColorCodes[iIndex][0];
+		g = g_ColorCodes[iIndex][1];
+		b = g_ColorCodes[iIndex][2];
+		pszText += 2;
+	}
+
+	while( *pszText && !IsColorString( pszText ) && iLength < iPartSize - 1 )
+		pszPart[iLength++] = *pszText++;
+
+	pszPart[iLength] = '\0';
+
+	return iLength > 0;
+}
+
+void DoD_GetLocalized(const char *pszToken, char *pszDest, int iDestSize )
 {
 	// the tokens are written with and without '#', a text that is not a token stays as it is
 	const char *pszText = DoD_FindLocalized( pszToken );

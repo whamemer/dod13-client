@@ -479,34 +479,13 @@ void ScorePanel::DrawText( vgui::Font *pFont, int x, int y, int iRowHeight, cons
 	y += ( iRowHeight - pFont->getTall() ) / 2;
 
 	drawSetTextFont( pFont );
-	drawSetTextColor( r, g, b, 0 );
 
-	while( *pszText )
+	while( DoD_NextColorPart( pszText, szPart, sizeof( szPart ), r, g, b ) )
 	{
-		int iLength = 0;
-
-		while( pszText[iLength] && !IsColorString( pszText + iLength ) && iLength < (int)sizeof( szPart ) - 1 )
-		{
-			szPart[iLength] = pszText[iLength];
-			iLength++;
-		}
-
-		if( iLength > 0 )
-		{
-			szPart[iLength] = '\0';
-			drawPrintText( x, y, szPart, iLength );
-			pFont->getTextSize( szPart, iWide, iTall );
-			x += iWide;
-			pszText += iLength;
-		}
-
-		if( IsColorString( pszText ) )
-		{
-			int iIndex = ColorIndex( pszText[1] );
-
-			drawSetTextColor( g_ColorCodes[iIndex][0], g_ColorCodes[iIndex][1], g_ColorCodes[iIndex][2], 0 );
-			pszText += 2;
-		}
+		drawSetTextColor( r, g, b, 0 );
+		drawPrintText( x, y, szPart, (int)strlen( szPart ) );
+		pFont->getTextSize( szPart, iWide, iTall );
+		x += iWide;
 	}
 }
 
