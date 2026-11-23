@@ -7,3 +7,6 @@
 [submodule "3rdparty/MiniUTL"]
 	path = 3rdparty/MiniUTL
 	url = https://github.com/FWGS/MiniUTL
+[submodule "3rdparty/ReGameDLL_DOD"]
+	path = 3rdparty/ReGameDLL_DOD
+	url = https://github.com/whamemer/ReGameDLL_DOD

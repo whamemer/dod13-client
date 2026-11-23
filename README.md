@@ -6,7 +6,8 @@ Reverse-engineered client library of **Day of Defeat 1.3** for [Xash3D FWGS](htt
 
 The code base is [hlsdk-portable](https://github.com/FWGS/hlsdk-portable) with the Day of Defeat client restored on top of it,
 function by function, from the Steam version of the game. It replaces `client.dll` / `client.so` of the original game and works
-with the original server library.
+with the original server library as well as with the server of [ReGameDLL_DOD](https://github.com/whamemer/ReGameDLL_DOD), which
+is built with the client and comes in the same archives.
 
 > **Status.** The client is playable and considered ready for testing. It is developed and tested on **Windows x86** with the
 > latest developer build of Xash3D FWGS, and it is checked on an **Android** phone (the debug APK: touch controls, HUD, menus).
@@ -28,14 +29,17 @@ with the original server library.
 
 ## Download
 Builds are published on the [Releases](https://github.com/whamemer/dod13-client/releases) page: `windows` (32-bit), `windows_x64`,
-`linux` and, if their build passed, `macos_arm64` and `macos_x64`, each archive holds the `dod` folder that goes next to the engine, with the client (`dod/cl_dlls/client.dll`, or
-`client.so`), the main menu (`dod/cl_dlls/menu.dll`, or `menu.so`) and the extras (`dod/extras.pk3`).
+`linux` (32-bit), `linux_x64` and, if their build passed, `macos_arm64` and `macos_x64`, each archive holds the `dod` folder that goes next to the engine, with the client (`dod/cl_dlls/client.dll`, or
+`client.so`), the main menu (`dod/cl_dlls/menu.dll`, or `menu.so`), the server (`dod/dlls/dod.dll`, or `dod.so`) and the extras
+(`dod/extras.pk3`).
 
 ## Installation
 1. Get the [latest developer build of Xash3D FWGS](https://github.com/FWGS/xash3d-fwgs/releases/tag/continuous) and unpack it.
 2. You have to own [Day of Defeat on Steam](https://store.steampowered.com/app/30/Day_of_Defeat/). Copy the `valve` and `dod`
    folders from your Steam installation into the Xash3D FWGS directory. The game files are not distributed with this project.
-3. Unpack the build into the same directory, so that `client.dll` and `menu.dll` land in `dod/cl_dlls/` and `extras.pk3` in `dod/`.
+3. Unpack the build into the same directory, so that `client.dll` and `menu.dll` land in `dod/cl_dlls/`, `dod.dll` in `dod/dlls/`
+   and `extras.pk3` in `dod/`. The server of the archive replaces the original one; keep a copy of the original `dod/dlls` if you
+   want to go back to it.
 4. Run `xash3d.exe -game dod`.
 
 On **Android** install the APK next to the Xash3D FWGS app: it declares itself as a mod of that app (`su.xash.engine.MOD`). The
@@ -75,9 +79,10 @@ client is installed. Every fix of a bug of the original game has its own macro (
 `MINIMAP_SPECTATOR_FIX`), all are `ON`. Set one to `OFF` to get the behavior of the original. They are described in
 [cl_dll/readme.md](cl_dll/readme.md#fixes-of-the-bugs-of-the-original-game).
 
-CMake also builds the main menu (`menu.dll`, option `BUILD_MAINUI`, `-DBUILD_MAINUI=OFF` turns it off) and packs
-`3rdparty/dod13client-extras` into `extras.pk3`; both end up in the game directory with the client. waf builds the client and
-`extras.pk3` only.
+CMake also builds the main menu (`menu.dll`, option `BUILD_MAINUI`, `-DBUILD_MAINUI=OFF` turns it off), the server from the
+submodule `3rdparty/ReGameDLL_DOD` (`dod.dll` in `dod/dlls`, option `BUILD_SERVER`, `-DBUILD_SERVER=OFF` turns it off) and packs
+`3rdparty/dod13client-extras` into `extras.pk3`; all of them end up in the game directory with the client. waf builds the client
+and `extras.pk3` only.
 
 ### waf
 ```
@@ -131,8 +136,9 @@ contains no assets of the game, you need the original game to play.
 Клиентская библиотека **Day of Defeat 1.3**, восстановленная реверс-инжинирингом, для [Xash3D FWGS](https://github.com/FWGS/xash3d-fwgs).
 
 За основу взят [hlsdk-portable](https://github.com/FWGS/hlsdk-portable), поверх которого функция за функцией восстановлен клиент
-Day of Defeat из Steam-версии игры. Он заменяет `client.dll` / `client.so` оригинальной игры и работает с оригинальной серверной
-библиотекой.
+Day of Defeat из Steam-версии игры. Он заменяет `client.dll` / `client.so` оригинальной игры и работает как с оригинальной серверной
+библиотекой, так и с сервером [ReGameDLL_DOD](https://github.com/whamemer/ReGameDLL_DOD), который собирается вместе с клиентом и
+лежит в тех же архивах.
 
 > **Состояние.** Клиент играбелен и готов к тестированию. Он разрабатывается и проверяется на **Windows x86** с последней
 > developer-сборкой Xash3D FWGS, а также проверен на телефоне с **Android** (debug APK: сенсорное управление, HUD, меню).
@@ -154,14 +160,17 @@ Day of Defeat из Steam-версии игры. Он заменяет `client.dl
 
 ## Загрузка
 Сборки публикуются на странице [Releases](https://github.com/whamemer/dod13-client/releases): `windows` (32 бита), `windows_x64`,
-`linux` и, если их сборка прошла, `macos_arm64` и `macos_x64`. В каждом архиве лежит папка `dod`, которая кладётся рядом с движком, с клиентом (`dod/cl_dlls/client.dll` или
-`client.so`), главным меню (`dod/cl_dlls/menu.dll` или `menu.so`) и extras (`dod/extras.pk3`).
+`linux` (32 бита), `linux_x64` и, если их сборка прошла, `macos_arm64` и `macos_x64`. В каждом архиве лежит папка `dod`, которая кладётся рядом с движком, с клиентом (`dod/cl_dlls/client.dll` или
+`client.so`), главным меню (`dod/cl_dlls/menu.dll` или `menu.so`), сервером (`dod/dlls/dod.dll` или `dod.so`) и extras
+(`dod/extras.pk3`).
 
 ## Установка
 1. Скачайте [последнюю developer-сборку Xash3D FWGS](https://github.com/FWGS/xash3d-fwgs/releases/tag/continuous) и распакуйте её.
 2. У вас должна быть [Day of Defeat в Steam](https://store.steampowered.com/app/30/Day_of_Defeat/). Скопируйте папки `valve` и
    `dod` из установки Steam в каталог Xash3D FWGS. Файлы игры вместе с проектом не распространяются.
-3. Распакуйте сборку в тот же каталог так, чтобы `client.dll` и `menu.dll` оказались в `dod/cl_dlls/`, а `extras.pk3` в `dod/`.
+3. Распакуйте сборку в тот же каталог так, чтобы `client.dll` и `menu.dll` оказались в `dod/cl_dlls/`, `dod.dll` в `dod/dlls/`, а
+   `extras.pk3` в `dod/`. Сервер из архива заменяет оригинальный; сохраните копию оригинальной `dod/dlls`, если захотите к нему
+   вернуться.
 4. Запустите `xash3d.exe -game dod`.
 
 На **Android** установите APK рядом с приложением Xash3D FWGS: он объявляет себя модом этого приложения (`su.xash.engine.MOD`).
@@ -201,8 +210,9 @@ git clone https://github.com/whamemer/dod13-client --recursive
 `MINIMAP_SPECTATOR_FIX`), все они `ON`. Поставьте `OFF`, чтобы получить поведение оригинала. Они описаны в
 [cl_dll/readme.md](cl_dll/readme.md#исправления-багов-оригинальной-игры).
 
-CMake также собирает главное меню (`menu.dll`, параметр `BUILD_MAINUI`, `-DBUILD_MAINUI=OFF` отключает его) и упаковывает
-`3rdparty/dod13client-extras` в `extras.pk3`; то и другое попадает в каталог игры вместе с клиентом. waf собирает только клиент и
+CMake также собирает главное меню (`menu.dll`, параметр `BUILD_MAINUI`, `-DBUILD_MAINUI=OFF` отключает его), сервер из подмодуля
+`3rdparty/ReGameDLL_DOD` (`dod.dll` в `dod/dlls`, параметр `BUILD_SERVER`, `-DBUILD_SERVER=OFF` отключает его) и упаковывает
+`3rdparty/dod13client-extras` в `extras.pk3`; всё это попадает в каталог игры вместе с клиентом. waf собирает только клиент и
 `extras.pk3`.
 
 ### waf

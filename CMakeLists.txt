@@ -53,6 +53,7 @@ project (DOD13-CLIENT)
 ################\
 option(BUILD_CLIENT "Build client dll" ON)
 option(BUILD_MAINUI "Build the main menu library (menu), it is loaded instead of the menu of the engine" ON)
+option(BUILD_SERVER "Build the server library (dod) from the submodule 3rdparty/ReGameDLL_DOD" ON)
 option(LTO "Enable interprocedural optimization" OFF)
 option(POLLY "Enable pollyhedral optimization" OFF)
 option(ANDROID_APK "Enable APK styled deploy" OFF)
@@ -246,7 +247,22 @@ if(BUILD_MAINUI)
 	endif()
 endif()
 
-if(NOT BUILD_CLIENT AND NOT BUILD_MAINUI)
+# The server is a project of its own (hlsdk-portable too): its mod_options.txt and its cmake modules, the library goes to
+# dod/dlls. Its LibraryNaming.cmake is a copy of ours, so include_guard does not skip it, and its checks skip a group that
+# was found here already: the groups are unset in the scope of the function, the client keeps them.
+function(add_server_project)
+	unset(XASH_PLATFORM)
+	unset(XASH_ARCHITECTURE)
+	unset(XASH_ENDIANNESS)
+	add_subdirectory(3rdparty/ReGameDLL_DOD)
+endfunction()
+
+if(BUILD_SERVER)
+	message(STATUS "Building server enabled")
+	add_server_project()
+endif()
+
+if(NOT BUILD_CLIENT AND NOT BUILD_MAINUI AND NOT BUILD_SERVER)
 	message(FATAL_ERROR "Nothing to build")
 endif()
 
