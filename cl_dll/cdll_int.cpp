@@ -31,6 +31,11 @@
 #include <string.h>
 #include "vcs_info.h"
 
+// the release comes from VERSION of wscript, the waf and the CMake builds define it
+#ifndef DOD13_VERSION
+#define DOD13_VERSION "unknown"
+#endif
+
 #include "particleman.h"
 #include "pman_main.h"
 #include "tri.h"
@@ -202,8 +207,9 @@ int DLLEXPORT Initialize( cl_enginefunc_t *pEnginefuncs, int iVersion )
 	gEngfuncs.pfnRegisterVariable( "cl_game_build_commit", g_VCSInfo_Commit, 0 );
 	gEngfuncs.pfnRegisterVariable( "cl_game_build_branch", g_VCSInfo_Branch, 0 );
 
-	// the release and the commit of the client in the log (git describe: "v1.0.2" for a release, "v1.0.2-3-g1234abc" after it)
-	gEngfuncs.Con_Printf( "dod13-client %s (%s)\n", g_VCSInfo_Commit, g_VCSInfo_Branch );
+	// the release and the commit of the client in the log: the release of the build files and git describe of the sources
+	// ("v1.0.2" for the build of the tag, "v1.0.2-3-g1234abc" after it, the last tag before the release is tagged)
+	gEngfuncs.Con_Printf( "dod13-client " DOD13_VERSION " (%s, %s)\n", g_VCSInfo_Commit, g_VCSInfo_Branch );
 
 	return 1;
 }

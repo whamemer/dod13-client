@@ -252,6 +252,9 @@ def configure(conf):
 			msg='Checking if cmath is usable', mandatory = False)
 	conf.define_cond('HAVE_CMATH', cmath_usable)
 
+	# the release of the client that it prints at the start
+	conf.define('DOD13_VERSION', VERSION)
+
 	if conf.env.COMPILER_CC == 'msvc':
 		conf.define('_CRT_SECURE_NO_WARNINGS', True)
 		conf.define('_CRT_NONSTDC_NO_DEPRECATE', True)

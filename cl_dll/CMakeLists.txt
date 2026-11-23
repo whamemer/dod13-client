@@ -27,6 +27,12 @@ set (CLDLL_LIBRARY client)
 
 add_definitions(-DCLIENT_DLL)
 
+# the release of the client that it prints at the start, the one of wscript
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/../wscript" DOD13_VERSION_LINE REGEX "^VERSION = ")
+string(REGEX REPLACE "^VERSION = '([^']*)'.*" "\\1" DOD13_VERSION "${DOD13_VERSION_LINE}")
+add_definitions(-DDOD13_VERSION="${DOD13_VERSION}")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../wscript")
+
 if(NOT MSVC)
 	add_compile_options(-fno-exceptions) # GCC/Clang flag
 	add_compile_options(-fno-rtti) # GCC/Clang flag
