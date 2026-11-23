@@ -7,7 +7,7 @@ import sys
 import os
 import re
 
-VERSION = '1.0.1'
+VERSION = '1.0.2'
 APPNAME = 'dod13-client'
 top = '.'
 default_prefix = '/'
