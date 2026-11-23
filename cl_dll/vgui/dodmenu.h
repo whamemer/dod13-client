@@ -58,7 +58,7 @@ int DoD_FindMenuFont( const char *pszSchemeName );
 
 // The text of the one-byte charset that VGUI1 draws: the UTF-8 sequences are converted to Latin-1 unless the cvar
 // vgui_utf8 of the engine is set, a byte that is not UTF-8 stays as it is. The color codes are removed, bColorCodes
-// keeps them for a text that is drawn by parts (the names of the scoreboard and of the spectator GUI)
+// keeps them for a text that is drawn by parts (the names of the scoreboard)
 void DoD_ConvertText( const char *pszText, char *pszDest, int iDestSize, bool bColorCodes = false );
 
 // The part of a text with the color codes up to the next code, for a text that is drawn by parts: the codes before the part

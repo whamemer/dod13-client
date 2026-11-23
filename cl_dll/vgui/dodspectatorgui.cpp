@@ -126,7 +126,7 @@ CDoDSpectatorButton::CDoDSpectatorButton( int iType ) : Button( "", 0, 0, 10, 10
 
 void CDoDSpectatorButton::SetButtonText( const char *pszText )
 {
-	DoD_ConvertText( pszText, m_szText, sizeof( m_szText ), HUD_ShowColorCodes() );
+	DoD_ConvertText( pszText, m_szText, sizeof( m_szText ) );
 
 	repaint();
 }
@@ -202,31 +202,19 @@ void CDoDSpectatorButton::paint( void )
 	{
 		vgui::Font *pFont = DoD_GetMenuFont( DODFONT_SCORE );
 		int iArrowWide = DODMENU_SIZE( 8.4f );
-		char szPart[sizeof( m_szText )];
 
-		HUD_StripColorCodes( m_szText, szPart, sizeof( szPart ) );
-		pFont->getTextSize( szPart, textWide, textTall );
+		pFont->getTextSize( m_szText, textWide, textTall );
 
 		// the text of the player is in the middle of the list, the others start at its left edge
 		int x = DODMENU_SIZE( 1.2f );
-		int y = ( tall - textTall ) / 2 - DODMENU_SIZE( 0.7f );
 
 		if( m_bCenter )
 			x = ( wide - iArrowWide - textWide ) / 2;
 
-		// the color codes of the name of the player change the color of the text after them
-		const char *pszText = m_szText;
-		int r = m_r, g = m_g, b = m_b;
-
 		drawSetTextFont( pFont );
-
-		while( DoD_NextColorPart( pszText, szPart, sizeof( szPart ), r, g, b ) )
-		{
-			drawSetTextColor( r, g, b, 0 );
-			drawPrintText( x, y, szPart, (int)strlen( szPart ) );
-			pFont->getTextSize( szPart, textWide, textTall );
-			x += textWide;
-		}
+		drawSetTextColor( m_r, m_g, m_b, 0 );
+		drawSetTextPos( x, ( tall - textTall ) / 2 - DODMENU_SIZE( 0.7f ) );
+		drawPrintText( m_szText, (int)strlen( m_szText ) );
 
 		// the little arrow of the button is not in the color of the text, it is light gray: 7 pixels wide and 4 high
 		// at 2.5 pixels of a unit, its middle is 4 units from the right edge
@@ -366,7 +354,7 @@ void CDoDSpectatorMenu::AddItem( const char *pszText, const char *pszCommand, in
 
 	Item_t &item = m_Items[m_iNumItems++];
 
-	DoD_ConvertText( pszText, item.szText, sizeof( item.szText ), HUD_ShowColorCodes() );
+	DoD_ConvertText( pszText, item.szText, sizeof( item.szText ) );
 	strlcpy( item.szCommand, pszCommand, sizeof( item.szCommand ) );
 	item.iType = iType;
 	item.bChecked = bChecked;
@@ -666,27 +654,12 @@ void CDoDSpectatorMenu::paint( void )
 			}
 		}
 
-		// the color codes of the name of a player change the color of the text after them
-		const int iTextColor[3] = { DODCOLOR_TEXT };
-		char szPart[sizeof( m_Items[iItem].szText )];
-		const char *pszText = m_Items[iItem].szText;
-		int x = DODMENU_SIZE( MENU_TEXT_X );
-		int r = iTextColor[0], g = iTextColor[1], b = iTextColor[2];
-
-		HUD_StripColorCodes( pszText, szPart, sizeof( szPart ) );
-		pFont->getTextSize( szPart, textWide, textTall );
-
-		int yText = y + ( iItemTall - textTall ) / 2 - DODMENU_SIZE( 0.7f );
+		pFont->getTextSize( m_Items[iItem].szText, textWide, textTall );
 
 		drawSetTextFont( pFont );
-
-		while( DoD_NextColorPart( pszText, szPart, sizeof( szPart ), r, g, b ) )
-		{
-			drawSetTextColor( r, g, b, 0 );
-			drawPrintText( x, yText, szPart, (int)strlen( szPart ) );
-			pFont->getTextSize( szPart, textWide, textTall );
-			x += textWide;
-		}
+		drawSetTextColor( DODCOLOR_TEXT, 0 );
+		drawSetTextPos( DODMENU_SIZE( MENU_TEXT_X ), y + ( iItemTall - textTall ) / 2 - DODMENU_SIZE( 0.7f ) );
+		drawPrintText( m_Items[iItem].szText, (int)strlen( m_Items[iItem].szText ) );
 
 		if( m_Items[iItem].bChecked )
 			DrawCheck( DODMENU_SIZE( MENU_CHECK_X ), y + DODMENU_SIZE( MENU_CHECK_Y ) );
@@ -704,52 +677,6 @@ void CDoDSpectatorInsetBox::paintBackground( void )
 
 	drawSetColor( DODCOLOR_TEXT, 0 );
 	drawOutlinedRect( 0, 0, wide, tall );
-}
-
-//-----------------------------------------------------------------------------
-// The label of the player: the name keeps its color codes when hud_colored is set
-//-----------------------------------------------------------------------------
-CDoDSpectatorPlayerLabel::CDoDSpectatorPlayerLabel( void ) : Label( "", 0, 0, 10, 10 )
-{
-	m_szText[0] = '\0';
-}
-
-// The text of the label is set after its font, the size of the text of VGUI1 is made when it is set
-void CDoDSpectatorPlayerLabel::SetPlayerText( const char *pszText )
-{
-	char szText[sizeof( m_szText )];
-
-	DoD_ConvertText( pszText, m_szText, sizeof( m_szText ), HUD_ShowColorCodes() );
-	HUD_StripColorCodes( m_szText, szText, sizeof( szText ) );
-
-	setFont( DoD_GetMenuFont( DODFONT_SCORE ) );
-	setText( "%s", szText );
-}
-
-void CDoDSpectatorPlayerLabel::paint( void )
-{
-	int tx0, ty0, tx1, ty1;
-	int ix0, iy0, ix1, iy1;
-	int minX, minY, maxX, maxY;
-	int r, g, b, a;
-	int iWide, iTall;
-	char szPart[sizeof( m_szText )];
-	const char *pszText = m_szText;
-	vgui::Font *pFont = DoD_GetMenuFont( DODFONT_SCORE );
-
-	// the place of the text without the codes, the text image of the label is drawn there
-	computeAlignment( tx0, ty0, tx1, ty1, ix0, iy0, ix1, iy1, minX, minY, maxX, maxY );
-	getFgColor( r, g, b, a );
-
-	drawSetTextFont( pFont );
-
-	while( DoD_NextColorPart( pszText, szPart, sizeof( szPart ), r, g, b ) )
-	{
-		drawSetTextColor( r, g, b, a );
-		drawPrintText( tx0, ty0, szPart, (int)strlen( szPart ) );
-		pFont->getTextSize( szPart, iWide, iTall );
-		tx0 += iWide;
-	}
 }
 
 //-----------------------------------------------------------------------------
@@ -789,8 +716,7 @@ CDoDSpectatorGUI::CDoDSpectatorGUI( int x, int y, int wide, int tall ) : Panel( 
 	m_pReinforcementsLabel = CreateLabel( vgui::Label::a_north );
 	m_pTimerLabel = CreateLabel( vgui::Label::a_west );
 	m_pExtraInfo = CreateLabel( vgui::Label::a_west );
-	m_pPlayerLabel = new CDoDSpectatorPlayerLabel();
-	InitLabel( m_pPlayerLabel, vgui::Label::a_center );
+	m_pPlayerLabel = CreateLabel( vgui::Label::a_center );
 
 	char szText[64];
 
@@ -876,11 +802,8 @@ CDoDSpectatorGUI::~CDoDSpectatorGUI()
 
 vgui::Label *CDoDSpectatorGUI::CreateLabel( vgui::Label::Alignment alignment )
 {
-	return InitLabel( new vgui::Label( "", 0, 0, 10, 10 ), alignment );
-}
+	vgui::Label *pLabel = new vgui::Label( "", 0, 0, 10, 10 );
 
-vgui::Label *CDoDSpectatorGUI::InitLabel( vgui::Label *pLabel, vgui::Label::Alignment alignment )
-{
 	pLabel->setParent( this );
 	pLabel->setFont( DoD_GetMenuFont( DODFONT_SCORE ) );
 	pLabel->setPaintBackgroundEnabled( false );
@@ -995,7 +918,7 @@ void CDoDSpectatorGUI::Activate( void )
 	setVisible( true );
 
 	m_pPlayerLabel->setVisible( true );
-	m_pPlayerLabel->SetPlayerText( "" );
+	SetLabelText( m_pPlayerLabel, "" );
 
 	m_pBottomBar->setVisible( false );
 	m_pBannerImage->setVisible( true );
@@ -1029,7 +952,7 @@ void CDoDSpectatorGUI::HideGUI( void )
 	setVisible( false );
 
 	m_pPlayerLabel->setVisible( true );
-	m_pPlayerLabel->SetPlayerText( "" );
+	SetLabelText( m_pPlayerLabel, "" );
 
 	m_pInsetBox->setVisible( false );
 	m_pBottomBar->setVisible( false );
@@ -1146,7 +1069,7 @@ void CDoDSpectatorGUI::GetPlayerLabelText( int iPlayerNum, char *pszText, int iT
 		if( !info.name )
 			return;
 
-		DoD_ConvertText( info.name, szPlayerName, sizeof( szPlayerName ), HUD_ShowColorCodes() );
+		DoD_ConvertText( info.name, szPlayerName, sizeof( szPlayerName ) );
 
 		if( iHealth <= 0 )
 		{
@@ -1168,7 +1091,7 @@ void CDoDSpectatorGUI::GetPlayerLabelText( int iPlayerNum, char *pszText, int iT
 			return;
 
 		snprintf( szHealth, sizeof( szHealth ), "%d", gHUD.m_StatusBar.GetTargetHealth() );
-		DoD_ConvertText( pszName, szPlayerName, sizeof( szPlayerName ), HUD_ShowColorCodes() );
+		DoD_ConvertText( pszName, szPlayerName, sizeof( szPlayerName ) );
 	}
 
 	char szFormat[64];
@@ -1222,7 +1145,7 @@ void CDoDSpectatorGUI::Update( const char *pszPlayer, int iPlayerNum, int iUser1
 
 	GetPlayerLabelText( iPlayerNum, szPlayerText, sizeof( szPlayerText ) );
 	SetPlayerText( szPlayerText );
-	m_pPlayerLabel->SetPlayerText( szPlayerText );
+	SetLabelText( m_pPlayerLabel, szPlayerText );
 
 	if( bSpectateOnly )
 	{
@@ -1272,7 +1195,7 @@ void CDoDSpectatorGUI::UpdatePlayerMenu( void )
 		char szFormat[64];
 		char szText[80];
 
-		DoD_ConvertText( info.name, szName, sizeof( szName ), HUD_ShowColorCodes() );
+		DoD_ConvertText( info.name, szName, sizeof( szName ) );
 
 		// the name of the team that the server sends has blanks and control characters after it
 		char szTeamName[MAX_TEAM_NAME];

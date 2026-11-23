@@ -89,21 +89,6 @@ private:
 	bool m_bCenter;
 };
 
-// The label of the player in the middle of the bottom: the text of the label is the name without the color codes, it
-// places the text; the name with the codes is drawn by parts over that place
-class CDoDSpectatorPlayerLabel : public vgui::Label
-{
-public:
-	CDoDSpectatorPlayerLabel( void );
-
-	void SetPlayerText( const char *pszText );
-
-	virtual void paint( void );
-
-private:
-	char m_szText[80];
-};
-
 // The frame around the inset window
 class CDoDSpectatorInsetBox : public vgui::Panel
 {
@@ -222,7 +207,6 @@ private:
 	void SetViewText( const char *pszText );
 	void SetLabelText( vgui::Label *pLabel, const char *pszText );
 	vgui::Label *CreateLabel( vgui::Label::Alignment alignment );
-	vgui::Label *InitLabel( vgui::Label *pLabel, vgui::Label::Alignment alignment );
 	void PlaceLabel( vgui::Label *pLabel, int x, int y, int wide, int tall, bool bCenter );
 
 	// the bars and the controls of Spectator.res
@@ -232,7 +216,7 @@ private:
 	CDoDSpectatorInsetBox *m_pInsetBox;
 	CImageLabel *m_pBannerImage;
 
-	CDoDSpectatorPlayerLabel *m_pPlayerLabel;
+	vgui::Label *m_pPlayerLabel;
 	vgui::Label *m_pExtraInfo;
 	vgui::Label *m_pTimerLabel;
 	vgui::Label *m_pReinforcementsLabel;
