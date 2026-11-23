@@ -300,15 +300,19 @@ void CDoDTeamMenu::UpdateNumOnTeamLabel( void )
 
 		iNumPlayers++;
 
+		char szName[64];
+
+		DoD_ConvertText( g_PlayerInfoList[i].name, szName, sizeof( szName ) );
+
 		if( bFirst )
 		{
-			snprintf( szPlayerList, sizeof( szPlayerList ), "%s", g_PlayerInfoList[i].name );
+			snprintf( szPlayerList, sizeof( szPlayerList ), "%s", szName );
 			bFirst = false;
 		}
 		else
 		{
 			strncat( szPlayerList, ", ", sizeof( szPlayerList ) - strlen( szPlayerList ) - 1 );
-			strncat( szPlayerList, g_PlayerInfoList[i].name, sizeof( szPlayerList ) - strlen( szPlayerList ) - 1 );
+			strncat( szPlayerList, szName, sizeof( szPlayerList ) - strlen( szPlayerList ) - 1 );
 		}
 	}
 

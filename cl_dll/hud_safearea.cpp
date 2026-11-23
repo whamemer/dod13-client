@@ -131,10 +131,18 @@ static int Hook_DrawCharacter( int x, int y, int number, int r, int g, int b )
 	return s_pfnDrawCharacter( x + dx, y + dy, number, r, g, b );
 }
 
-// returns the position after the string: in the coordinates of the caller, without the offset
+// returns the position after the string: in the coordinates of the caller, without the offset. The engine colors the
+// text after a color code, with hud_colored 0 the codes are removed before
 static int Hook_DrawConsoleString( int x, int y, const char *string )
 {
+	char szText[1024];
 	int dx, dy;
+
+	if( !HUD_ShowColorCodes() && string )
+	{
+		HUD_StripColorCodes( string, szText, sizeof( szText ) );
+		string = szText;
+	}
 
 	CurrentOffset( dx, dy );
 	return s_pfnDrawConsoleString( x + dx, y + dy, string ) - dx;

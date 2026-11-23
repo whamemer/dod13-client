@@ -336,7 +336,7 @@ void ScorePanel::AddTeam( int iTeam )
 
 		Line_t &line = *pLine;
 
-		DoD_ConvertText( info.name, line.szName, sizeof( line.szName ) );
+		DoD_ConvertText( info.name, line.szName, sizeof( line.szName ), HUD_ShowColorCodes() );
 
 		line.bThisPlayer = info.thisplayer != 0;
 		line.iScore = extra.objscore;
@@ -461,21 +461,53 @@ void ScorePanel::paintBackground( void )
 }
 
 // Text in a row: the top of the text is centered in the height of the row
+// A color code changes the color of the text after it, the code itself is not drawn
 void ScorePanel::DrawText( vgui::Font *pFont, int x, int y, int iRowHeight, const char *pszText, bool bRight, int r, int g, int b )
 {
+	char szPart[256];
 	int iWide, iTall;
 
 	if( !pszText[0] )
 		return;
 
-	pFont->getTextSize( pszText, iWide, iTall );
+	HUD_StripColorCodes( pszText, szPart, sizeof( szPart ) );
+	pFont->getTextSize( szPart, iWide, iTall );
 
 	if( bRight )
 		x -= iWide;
 
+	y += ( iRowHeight - pFont->getTall() ) / 2;
+
 	drawSetTextFont( pFont );
 	drawSetTextColor( r, g, b, 0 );
-	drawPrintText( x, y + ( iRowHeight - pFont->getTall() ) / 2, pszText, (int)strlen( pszText ) );
+
+	while( *pszText )
+	{
+		int iLength = 0;
+
+		while( pszText[iLength] && !IsColorString( pszText + iLength ) && iLength < (int)sizeof( szPart ) - 1 )
+		{
+			szPart[iLength] = pszText[iLength];
+			iLength++;
+		}
+
+		if( iLength > 0 )
+		{
+			szPart[iLength] = '\0';
+			drawPrintText( x, y, szPart, iLength );
+			pFont->getTextSize( szPart, iWide, iTall );
+			x += iWide;
+			pszText += iLength;
+		}
+
+		if( IsColorString( pszText ) )
+		{
+			int iIndex = ColorIndex( pszText[1] );
+
+			drawSetTextColor( g_ColorCodes[iIndex][0], g_ColorCodes[iIndex][1], g_ColorCodes[iIndex][2], 0 );
+			pszText += 2;
+		}
+	}
 }
 
 void ScorePanel::paint( void )

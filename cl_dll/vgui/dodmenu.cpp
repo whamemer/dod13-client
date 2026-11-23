@@ -139,7 +139,7 @@ char DoD_CodePointToLatin1( int iCodePoint )
 	return '?';
 }
 
-void DoD_ConvertText( const char *pszText, char *pszDest, int iDestSize )
+void DoD_ConvertText( const char *pszText, char *pszDest, int iDestSize, bool bColorCodes )
 {
 	int iLength = 0;
 
@@ -150,6 +150,12 @@ void DoD_ConvertText( const char *pszText, char *pszDest, int iDestSize )
 
 	while( *pszText && iLength < iDestSize - 1 )
 	{
+		if( !bColorCodes && IsColorString( pszText ) )
+		{
+			pszText += 2;
+			continue;
+		}
+
 		if( bConvert )
 		{
 			int iSequence;

@@ -113,6 +113,7 @@ public:
 static CDoDVoiceStatusHelper g_VoiceStatusHelper;
 
 cvar_t *hud_textmode;
+cvar_t *hud_colored;
 float g_hud_text_color[3];
 
 extern client_sprite_t *GetSpriteList( client_sprite_t *pList, const char *psz, int iRes, int iCount );
@@ -469,6 +470,7 @@ void CHud::Init( void )
 	cl_autoreload = CVAR_CREATE( "cl_autoreload", "1", FCVAR_ARCHIVE | FCVAR_USERINFO );
 
 	hud_textmode = CVAR_CREATE ( "hud_textmode", "0", FCVAR_ARCHIVE );
+	hud_colored = CVAR_CREATE( "hud_colored", "0", FCVAR_ARCHIVE );
 	m_pAllowHD = CVAR_CREATE ( "hud_allow_hd", "0", FCVAR_ARCHIVE );
 	cl_viewbob = CVAR_CREATE( "cl_viewbob", "1", FCVAR_ARCHIVE );
 

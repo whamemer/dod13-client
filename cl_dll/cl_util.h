@@ -85,6 +85,21 @@ inline struct cvar_s *CVAR_CREATE( const char *cv, const char *val, const int fl
 #define SetCrosshair ( *gEngfuncs.pfnSetCrosshair )
 #define AngleVectors ( *gEngfuncs.pfnAngleVectors )
 extern cvar_t *hud_textmode;
+
+// The quake color codes ^0..^9 in the names and in the chat: hud_colored 1 colors the text after them, 0 hides them
+extern cvar_t *hud_colored;
+extern const unsigned char g_ColorCodes[8][3];
+
+#define IsColorString( p )	( ( p ) && *( p ) == '^' && *( ( p ) + 1 ) >= '0' && *( ( p ) + 1 ) <= '9' )
+#define ColorIndex( c )	( ( ( c ) - '0' ) & 7 )
+
+inline bool HUD_ShowColorCodes( void )
+{
+	return hud_colored && hud_colored->value != 0.0f;
+}
+
+void HUD_StripColorCodes( const char *pszText, char *pszDest, int iDestSize );
+
 extern float g_hud_text_color[3];
 inline void DrawSetTextColor( float r, float g, float b )
 {

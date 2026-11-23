@@ -176,6 +176,7 @@ userinfo (`FCVAR_USERINFO`).
 | `hud_saytext_time` | 5 | | Seconds a chat line stays on the screen. |
 | `hud_saytext_internal` | 1 | | Internal state of the `hud_saytext` command: chat on/off. |
 | `hud_textmode` | 0 | A | 2 draws HUD strings with the console font. |
+| `hud_colored` | 0 | A | 1 colors the text after the color codes `^0`..`^9` in the names and in the chat (HUD and the scoreboard), 0 hides the codes. |
 | `hud_fastswitch` | 0 | A | Select a weapon with one keypress. |
 | `hud_draw` | 1 | A | Draw the HUD. |
 | `hud_allow_hd` | 0 | A | Use the HD sprites of the HUD (the sets of 1280 and 2560) on a screen from 1280 pixels wide; 0 keeps the sprites of 640. |
@@ -734,6 +735,7 @@ userinfo (`FCVAR_USERINFO`).
 | `hud_saytext_time` | 5 | | Сколько секунд строка чата остаётся на экране. |
 | `hud_saytext_internal` | 1 | | Внутреннее состояние команды `hud_saytext`: чат включён/выключен. |
 | `hud_textmode` | 0 | A | 2 рисует строки HUD шрифтом консоли. |
+| `hud_colored` | 0 | A | 1 красит текст после цветовых кодов `^0`..`^9` в именах и чате (HUD и таблица счёта), 0 скрывает коды. |
 | `hud_fastswitch` | 0 | A | Выбирать оружие одним нажатием клавиши. |
 | `hud_draw` | 1 | A | Рисовать HUD. |
 | `hud_allow_hd` | 0 | A | Использовать HD-спрайты HUD (наборы 1280 и 2560) на экране шириной от 1280 пикселей; 0 оставляет спрайты 640. |

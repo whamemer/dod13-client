@@ -259,7 +259,7 @@ void ScaleColors( int &r, int &g, int &b, int a )
 	b = (int)( b * x );
 }
 
-const unsigned char colors[8][3] =
+const unsigned char g_ColorCodes[8][3] =
 {
 {127, 127, 127}, // additive cannot be black
 {255,   0,   0},
@@ -271,10 +271,30 @@ const unsigned char colors[8][3] =
 {240, 180,  24}
 };
 
+// The color codes are removed, the text is the rest of the string
+void HUD_StripColorCodes( const char *pszText, char *pszDest, int iDestSize )
+{
+	int iLength = 0;
+
+	while( *pszText && iLength < iDestSize - 1 )
+	{
+		if( IsColorString( pszText ) )
+		{
+			pszText += 2;
+			continue;
+		}
+
+		pszDest[iLength++] = *pszText++;
+	}
+
+	pszDest[iLength] = '\0';
+}
+
 int CHud::DrawHudString( int xpos, int ypos, int iMaxX, const char *szIt, int r, int g, int b )
 {
 	if( hud_textmode->value == 2 )
 	{
+		// the hook of pfnDrawConsoleString removes the color codes with hud_colored 0
 		gEngfuncs.pfnDrawSetTextColor( r / 255.0, g / 255.0, b / 255.0 );
 		return gEngfuncs.pfnDrawConsoleString( xpos, ypos, (char*) szIt );
 	}
@@ -288,15 +308,19 @@ int CHud::DrawHudString( int xpos, int ypos, int iMaxX, const char *szIt, int r,
 		int w = gHUD.m_scrinfo.charWidths['M'];
 		if( xpos + w  > iMaxX )
 			return xpos;
-		if( ( *szIt == '^' ) && ( *( szIt + 1 ) >= '0') && ( *( szIt + 1 ) <= '9') )
+		if( IsColorString( szIt ) )
 		{
+			if( HUD_ShowColorCodes() )
+			{
+				int index = ColorIndex( szIt[1] );
+				r = g_ColorCodes[index][0];
+				g = g_ColorCodes[index][1];
+				b = g_ColorCodes[index][2];
+			}
+
+			// the digit, the loop goes past it
 			szIt++;
-			int index = (*szIt - '0') & 7;
-			r = colors[index][0];
-			g = colors[index][1];
-			b = colors[index][2];
-			if( !*(++szIt) )
-				return xpos;
+			continue;
 		}
 		int c = (unsigned int)(unsigned char)*szIt;
 
@@ -319,15 +343,19 @@ int DrawUtfString( int xpos, int ypos, int iMaxX, const char *szIt, int r, int g
 			int w = gHUD.m_scrinfo.charWidths['M'];
 			if( xpos + w  > iMaxX )
 				return xpos;
-			if( ( *szIt == '^' ) && ( *( szIt + 1 ) >= '0') && ( *( szIt + 1 ) <= '9') )
+			if( IsColorString( szIt ) )
 			{
+				if( HUD_ShowColorCodes() )
+				{
+					int index = ColorIndex( szIt[1] );
+					r = g_ColorCodes[index][0];
+					g = g_ColorCodes[index][1];
+					b = g_ColorCodes[index][2];
+				}
+
+				// the digit, the loop goes past it
 				szIt++;
-				int index = (*szIt - '0') & 7;
-				r = colors[index][0];
-				g = colors[index][1];
-				b = colors[index][2];
-				if( !*(++szIt) )
-					return xpos;
+				continue;
 			}
 			int c = (unsigned int)(unsigned char)*szIt;
 			xpos += gEngfuncs.pfnVGUI2DrawCharacterAdditive( xpos, ypos, c, r, g, b, 0 );
@@ -345,6 +373,13 @@ int CHud::DrawHudStringLen( const char *szIt )
 	int l = 0;
 	for( ; *szIt != 0 && *szIt != '\n'; szIt++ )
 	{
+		// the color codes take no place
+		if( IsColorString( szIt ) )
+		{
+			szIt++;
+			continue;
+		}
+
 		l += gHUD.m_scrinfo.charWidths[(unsigned char)*szIt];
 	}
 	return l;
@@ -361,8 +396,7 @@ int CHud::DrawHudNumberString( int xpos, int ypos, int iMinX, int iNumber, int r
 int CHud::DrawHudStringReverse( int xpos, int ypos, int iMinX, const char *szString, int r, int g, int b )
 {
 	// find the end of the string
-	for( const char *szIt = szString; *szIt != 0; szIt++ )
-		xpos -= gHUD.m_scrinfo.charWidths[(unsigned char)*szIt];
+	xpos -= DrawHudStringLen( szString );
 	if( xpos < iMinX )
 		xpos = iMinX;
 	DrawHudString( xpos, ypos, ScreenWidth, szString, r, g, b );
