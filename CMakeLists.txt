@@ -235,7 +235,15 @@ if(BUILD_MAINUI)
 		set(MAINUI_USE_STB ON CACHE BOOL "Use stb_truetype.h for rendering(*nix-only)" FORCE)
 	endif()
 
-	add_subdirectory(3rdparty/mainui_cpp)
+	if(WIN32)
+		# the install rule of mainui_cpp copies the import library menu.lib to cl_dlls too, the menu is installed here
+		# without it: the subdirectory is out of "all" and of the install, the target itself is built with "all"
+		add_subdirectory(3rdparty/mainui_cpp EXCLUDE_FROM_ALL)
+		set_target_properties(menu PROPERTIES EXCLUDE_FROM_ALL OFF)
+		install(TARGETS menu RUNTIME DESTINATION "${GAMEDIR}/${CLIENT_INSTALL_DIR}")
+	else()
+		add_subdirectory(3rdparty/mainui_cpp)
+	endif()
 endif()
 
 if(NOT BUILD_CLIENT AND NOT BUILD_MAINUI)
