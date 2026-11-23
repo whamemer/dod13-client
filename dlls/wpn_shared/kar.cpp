@@ -142,7 +142,7 @@ void CKAR::PrimaryAttack( void )
 
 	vecNewShot = m_pPlayer->FireBulletsNC( vecSrc, vecAiming, flSpread, 8192.0f, BULLET_PLAYER_KAR, 3, 0, m_pPlayer->pev, m_pPlayer->random_seed );
 
-	PLAYBACK_EVENT_FULL( 1, m_pPlayer->edict(), m_usFireKar, 0.0f, (float *)&g_vecZero, (float *)&g_vecZero, vecNewShot.x, vecNewShot.y, 0, 0, m_iClip == 0, 0 );
+	PLAYBACK_EVENT_FULL( FEV_NOTHOST, m_pPlayer->edict(), m_usFireKar, 0.0f, (float *)&g_vecZero, (float *)&g_vecZero, vecNewShot.x, vecNewShot.y, 0, 0, m_iClip == 0, 0 );
 
 	m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + P_WpnInfo[WEAPON_KAR].anim_firedelay;
 	m_pPlayer->m_flNextAttack = UTIL_WeaponTimeBase() + 0.1f;
@@ -162,7 +162,7 @@ void CKAR::SecondaryAttack( void )
 
 	m_pPlayer->SetAnimation( PLAYER_ATTACK2 );
 
-	PLAYBACK_EVENT_FULL( 1, m_pPlayer->edict(), m_usFireKar, 0.0f, (float *)&g_vecZero, (float *)&g_vecZero, 0.0f, 0.0f, 1, 0, m_iClip == 0, 0 );
+	PLAYBACK_EVENT_FULL( FEV_NOTHOST, m_pPlayer->edict(), m_usFireKar, 0.0f, (float *)&g_vecZero, (float *)&g_vecZero, 0.0f, 0.0f, 1, 0, m_iClip == 0, 0 );
 
 	m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + 0.8f;
 	m_flNextSecondaryAttack = UTIL_WeaponTimeBase() + 0.8f;
