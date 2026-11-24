@@ -182,6 +182,12 @@ CDoDParticle *CDoDParticle::Create( Vector org, Vector normal, model_s *sprite, 
 
 	pEffect = new CDoDParticle;
 
+#if PARTICLE_POOL_FIX
+	// the pool of the particles is full, the original crashes here
+	if( !pEffect )
+		return NULL;
+#endif
+
 	pEffect->InitializeSprite( org, normal, sprite, size, brightness );
 
 	pEffect->m_iPFlags = 0;
@@ -207,6 +213,12 @@ void CDoDParticle::Touch( Vector pos, Vector normal, int index )
 		if( pSplash )
 		{
 			pParticleSplash = new CBaseParticle;
+
+#if PARTICLE_POOL_FIX
+			// the pool of the particles is full, the original crashes here
+			if( !pParticleSplash )
+				return;
+#endif
 
 			pParticleSplash->InitializeSprite( m_vOrigin + normal, Vector( 90, 0, 0 ), pSplash, (float)gEngfuncs.pfnRandomLong( 25, 30 ), 150.0f );
 
@@ -722,6 +734,12 @@ CDoDRocketTrail *CDoDRocketTrail::Create( Vector org, Vector normal, model_s *sp
 
 	pEffect = new CDoDRocketTrail;
 
+#if PARTICLE_POOL_FIX
+	// the pool of the particles is full, the original crashes here
+	if( !pEffect )
+		return NULL;
+#endif
+
 	pEffect->InitializeSprite( org, normal, sprite, size, brightness );
 
 	pEffect->m_iNumFrames = sprite->numframes;
@@ -775,6 +793,12 @@ CDoDDirtExploDust *CDoDDirtExploDust::Create( Vector org, Vector normal, model_s
 		return NULL;
 
 	pEffect = new CDoDDirtExploDust;
+
+#if PARTICLE_POOL_FIX
+	// the pool of the particles is full, the original crashes here
+	if( !pEffect )
+		return NULL;
+#endif
 
 	pEffect->InitializeSprite( org, normal, sprite, size, brightness );
 

@@ -87,7 +87,7 @@ public:
 		g_pParticleMan->CoreInitializeSprite( this, org, normal, sprite, size, brightness );
 	}
 
-	void *operator new( size_t size ) //this asks for a new block of memory from the MiniMem class
+	void *operator new( size_t size ) noexcept //this asks for a new block of memory from the MiniMem class, NULL when the pool is full: noexcept makes new check it before the constructor
 	{
 		return( g_pParticleMan->RequestNewMemBlock( size ) );
 	}

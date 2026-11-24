@@ -93,6 +93,12 @@ CBaseParticle *IParticleMan_Active::CreateParticle( Vector org, Vector normal, m
 {
 	CBaseParticle *pEffect = new CBaseParticle;
 
+#if PARTICLE_POOL_FIX
+	// the pool of the particles is full, the original crashes here
+	if( !pEffect )
+		return NULL;
+#endif
+
 	pEffect->InitializeSprite( org, normal, sprite, size, brightness );
 	strcpy( pEffect->m_szClassname, classname );
 	return pEffect;

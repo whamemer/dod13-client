@@ -79,6 +79,12 @@ void CWeatherManager::CreateRainParticle( float *origin )
 
 	pParticle = new CDoDRainDrop;
 
+#if PARTICLE_POOL_FIX
+	// the pool of the particles is full, the original crashes here
+	if( !pParticle )
+		return;
+#endif
+
 	pParticle->InitializeSprite( Vector( origin ), Vector( 0.0f, 0.0f, 0.0f ), m_pRainSprite, 2.0f, 1.0f );
 
 	pParticle->m_flStretchY = 40.0f;
@@ -177,6 +183,12 @@ CDoDSnowFlake *CDoDSnowFlake::Create( Vector org, Vector normal, model_s *sprite
 		return NULL;
 
 	pEffect = new CDoDSnowFlake;
+
+#if PARTICLE_POOL_FIX
+	// the pool of the particles is full, the original crashes here
+	if( !pEffect )
+		return NULL;
+#endif
 
 	pEffect->InitializeSprite( org, normal, sprite, size, brightness );
 
