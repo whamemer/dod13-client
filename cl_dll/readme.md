@@ -222,7 +222,9 @@ userinfo (`FCVAR_USERINFO`).
 | `cl_cutscenes` | 1 | A | Registered as in the original; not read by the client. |
 
 The fog is drawn through `TriAPI->Fog`, not with direct OpenGL calls as in the original, so it works with any Xash3D
-renderer. It is off under water. The gray sky and the lighter textures are the fog itself: a linear fog from `cl_fog_start`
+renderer. It is off under water: the engine fogs the water of the world and a water with a warping (`!`) texture, and the
+client fogs a `func_water` with a plain texture (`dod_charlie`, `dod_sturm`), which the engine leaves clear, with the average
+color of its texture. The gray sky and the lighter textures are the fog itself: a linear fog from `cl_fog_start`
 to `cl_fog_end` (10 and 3500 by default) blends the far surfaces and the sky with the gray. In the original `cl_fog 1` is an
 OpenGL fog (gray 0.5, linear) and only it gives a visible fog; here `cl_fog 1` is the same gray fog through `TriAPI->Fog`
 and `cl_fog 2` makes an exponential fog of the color `cl_fog_red/green/blue`, which also hides the sky box of Xash3D at the
@@ -782,7 +784,8 @@ userinfo (`FCVAR_USERINFO`).
 | `cl_cutscenes` | 1 | A | Зарегистрирована, как в оригинале; клиент её не читает. |
 
 Туман рисуется через `TriAPI->Fog`, а не прямыми вызовами OpenGL, как в оригинале, поэтому работает с любым рендерером Xash3D.
-Под водой он выключен. Серое небо и более светлые текстуры это и есть туман: линейный туман от `cl_fog_start` до `cl_fog_end`
+Под водой он выключен: воду мира и воду с волнистой текстурой (`!`) туманит движок, а `func_water` с обычной текстурой
+(`dod_charlie`, `dod_sturm`), которую движок оставляет прозрачной, туманит клиент средним цветом её текстуры. Серое небо и более светлые текстуры это и есть туман: линейный туман от `cl_fog_start` до `cl_fog_end`
 (по умолчанию 10 и 3500) смешивает дальние поверхности и небо с серым. В оригинале `cl_fog 1` это туман OpenGL (серый 0.5,
 линейный), и только он даёт видимый туман; здесь `cl_fog 1` это тот же серый туман через `TriAPI->Fog`, а `cl_fog 2` делает
 экспоненциальный туман цвета `cl_fog_red/green/blue`, который закрывает и коробку неба Xash3D по краям экрана. Оригинал выключает туман, пока показана карта, см. `FOG_MINIMAP_FIX`

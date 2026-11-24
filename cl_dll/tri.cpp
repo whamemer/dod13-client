@@ -93,15 +93,14 @@ void DLLEXPORT HUD_DrawTransparentTriangles( void )
 			gHUD.m_ObjectiveIcons.CalcIconLocations();
 			gHUD.m_DoDMap.DrawOverview();
 #if FOG_MINIMAP_FIX
-			if( cl_fog->value != 0.0f )
-				RenderDoDFog();
+			RenderDoDFog();
 #endif
 		}
 	}
 	else
 	{
-		if( cl_fog->value != 0.0f )
-			RenderDoDFog();
+		// with any cl_fog: under the water the client fogs the waters that the engine does not, cl_fog 0 turns its fog off
+		RenderDoDFog();
 
 		if( cl_particlefx->value >= 1.0f && IEngineStudio.IsHardware() )
 		{
