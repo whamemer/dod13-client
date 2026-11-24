@@ -215,17 +215,18 @@ userinfo (`FCVAR_USERINFO`).
 | `cl_dynamiclights` | 1 | A | Dynamic lights of muzzle flashes and explosions. |
 | `cl_bulletejects` | 1 | A | Eject shells from the weapons. |
 | `cl_drawmodels`, `cl_drawplayermodels` | 1 | A | Draw models / player models. |
-| `cl_fog` | 1 | A | 0 off, 1 gray fog from `cl_fog_start` to `cl_fog_end`, 2 fog with the color of `cl_fog_red/green/blue`. |
+| `cl_fog` | 1 | A | 0 off, 1 gray linear fog from `cl_fog_start` to `cl_fog_end` (as in the original, the sky shows a bit at the sides of the screen), 2 exponential fog with the color of `cl_fog_red/green/blue` (the sky is fogged all over). |
 | `cl_fog_start`, `cl_fog_end` | 10, 3500 | A | Distances of the fog. |
 | `cl_fog_red`, `cl_fog_green`, `cl_fog_blue` | 192 | A | Color of the fog for `cl_fog 2`. |
-| `cl_fog_density` | 0.0 | A | Registered as in the original; the client does not use it, the density is set only by the engine. |
+| `cl_fog_density` | 0.0 | A | Density of the fog of `cl_fog 2`; 0 makes it close the view at `cl_fog_end`. |
 | `cl_cutscenes` | 1 | A | Registered as in the original; not read by the client. |
 
 The fog is drawn through `TriAPI->Fog`, not with direct OpenGL calls as in the original, so it works with any Xash3D
 renderer. It is off under water. The gray sky and the lighter textures are the fog itself: a linear fog from `cl_fog_start`
 to `cl_fog_end` (10 and 3500 by default) blends the far surfaces and the sky with the gray. In the original `cl_fog 1` is an
 OpenGL fog (gray 0.5, linear) and only it gives a visible fog; here `cl_fog 1` is the same gray fog through `TriAPI->Fog`
-and `cl_fog 2` makes a fog of the color `cl_fog_red/green/blue`, which works in Xash3D. The original turns the fog off while
+and `cl_fog 2` makes an exponential fog of the color `cl_fog_red/green/blue`, which also hides the sky box of Xash3D at the
+sides of the screen. The original turns the fog off while
 the map is shown, see `FOG_MINIMAP_FIX` in [Fixes of the bugs of the original game](#fixes-of-the-bugs-of-the-original-game).
 
 ### Crosshair, view and input
@@ -774,17 +775,17 @@ userinfo (`FCVAR_USERINFO`).
 | `cl_dynamiclights` | 1 | A | Динамический свет вспышек выстрелов и взрывов. |
 | `cl_bulletejects` | 1 | A | Выбрасывать гильзы из оружия. |
 | `cl_drawmodels`, `cl_drawplayermodels` | 1 | A | Рисовать модели / модели игроков. |
-| `cl_fog` | 1 | A | 0 выключен, 1 серый туман от `cl_fog_start` до `cl_fog_end`, 2 туман цвета `cl_fog_red/green/blue`. |
+| `cl_fog` | 1 | A | 0 выключен, 1 серый линейный туман от `cl_fog_start` до `cl_fog_end` (как в оригинале, по краям экрана немного видно небо), 2 экспоненциальный туман цвета `cl_fog_red/green/blue` (небо закрыто целиком). |
 | `cl_fog_start`, `cl_fog_end` | 10, 3500 | A | Расстояния тумана. |
 | `cl_fog_red`, `cl_fog_green`, `cl_fog_blue` | 192 | A | Цвет тумана для `cl_fog 2`. |
-| `cl_fog_density` | 0.0 | A | Зарегистрирована, как в оригинале; клиент её не использует, плотность задаёт только движок. |
+| `cl_fog_density` | 0.0 | A | Плотность тумана `cl_fog 2`; 0 закрывает вид к `cl_fog_end`. |
 | `cl_cutscenes` | 1 | A | Зарегистрирована, как в оригинале; клиент её не читает. |
 
 Туман рисуется через `TriAPI->Fog`, а не прямыми вызовами OpenGL, как в оригинале, поэтому работает с любым рендерером Xash3D.
 Под водой он выключен. Серое небо и более светлые текстуры это и есть туман: линейный туман от `cl_fog_start` до `cl_fog_end`
 (по умолчанию 10 и 3500) смешивает дальние поверхности и небо с серым. В оригинале `cl_fog 1` это туман OpenGL (серый 0.5,
 линейный), и только он даёт видимый туман; здесь `cl_fog 1` это тот же серый туман через `TriAPI->Fog`, а `cl_fog 2` делает
-туман цвета `cl_fog_red/green/blue`, что работает в Xash3D. Оригинал выключает туман, пока показана карта, см. `FOG_MINIMAP_FIX`
+экспоненциальный туман цвета `cl_fog_red/green/blue`, который закрывает и коробку неба Xash3D по краям экрана. Оригинал выключает туман, пока показана карта, см. `FOG_MINIMAP_FIX`
 в разделе [Исправления багов оригинальной игры](#исправления-багов-оригинальной-игры).
 
 ### Перекрестие, вид и ввод

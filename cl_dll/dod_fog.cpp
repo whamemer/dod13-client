@@ -65,11 +65,24 @@ void RenderDoDFog( void )
 	fogColor[1] = cl_fog_green->value;
 	fogColor[2] = cl_fog_blue->value;
 
-	// the fog of the original is linear (GL_LINEAR); TriAPI Fog of Xash3D FWGS makes an exponential one when the density
-	// that is left from the engine (the fog under the water, the previous map) is not 0, so it was faint until the player
-	// had been in the water once; the density 0 makes it linear, the skybox is fogged as with a linear fog of the engine
-	if( foglevel == 1 || foglevel == 2 )
+	// TriAPI Fog of Xash3D FWGS makes an exponential fog when the density is not 0 and a linear one when it is 0; the density
+	// left from the engine (the fog under the water, the previous map) made the fog faint until the player had been in the
+	// water once, so it is always set here. The level 1 is linear as in the original (GL_LINEAR): the sky box of Xash3D is
+	// nearer than cl_fog_end at the sides of the screen and shows a bit there. The level 2 is exponential: the sky is gray
+	// all over, cl_fog_density sets the density, 0 makes the fog close the view at cl_fog_end (exp(-(2.5)^2))
+	if( foglevel == 1 )
+	{
 		gEngfuncs.pTriAPI->FogParams( 0.0f, 1 );
+	}
+	else if( foglevel == 2 )
+	{
+		float flDensity = cl_fog_density->value;
+
+		if( flDensity <= 0.0f && cl_fog_end->value > 0.0f )
+			flDensity = 2.5f / cl_fog_end->value;
+
+		gEngfuncs.pTriAPI->FogParams( flDensity, 1 );
+	}
 
 	if( foglevel == 1 )
 	{
