@@ -29,6 +29,7 @@
 #include "vgui/dod_localize.h"
 
 #include "vgui/vgui_TeamFortressViewport.h"
+#include "vgui/idodviewport.h"
 
 extern float *GetClientColor( int clientIndex );
 
@@ -202,8 +203,8 @@ int CHudSayText::GetTextPrintY( void )
 	}
 	else
 	{
-		// the bottom bar of the spectator GUI (VGUI2) is not here
-		y = iHeight - 4;
+		// above the bottom bar of the spectator GUI
+		y = iHeight - ( gDoDViewPortInterface ? gDoDViewPortInterface->GetSpectatorBottomBarHeight() : 0 ) - 4;
 	}
 
 	return y - 5 * line_height - (int)( (float)line_height * 0.5f );

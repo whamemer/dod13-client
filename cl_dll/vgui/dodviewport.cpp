@@ -191,6 +191,17 @@ void DoDViewport::DeactivateSpectatorGUI( void )
 	TeamFortressViewport::DeactivateSpectatorGUI();
 }
 
+// The heights of the black bars of the spectator GUI, the HUD is placed between them
+int DoDViewport::GetSpectatorTopBarHeight( void )
+{
+	return m_pSpectatorGUI ? m_pSpectatorGUI->GetTopBarHeight() : 0;
+}
+
+int DoDViewport::GetSpectatorBottomBarHeight( void )
+{
+	return m_pSpectatorGUI ? m_pSpectatorGUI->GetBottomBarHeight() : 0;
+}
+
 void DoDViewport::PaintBackgroundPanel( void )
 {
 	// VGUI2 draws the polygons of the background with ISurface, the panels of freevgui draw their own background

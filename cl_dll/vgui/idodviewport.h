@@ -46,6 +46,8 @@ public:
 	virtual void ShowHintMessage( const char *msg ) = 0;
 	virtual void ShowSpectatorGUI( void ) = 0;
 	virtual void DeactivateSpectatorGUI( void ) = 0;
+	virtual int GetSpectatorTopBarHeight( void ) = 0;
+	virtual int GetSpectatorBottomBarHeight( void ) = 0;
 	virtual void PaintBackgroundPanel( void ) = 0;
 	virtual int GetTeamScore( int team ) = 0;
 	virtual void ShowMortarPanel( void ) = 0;

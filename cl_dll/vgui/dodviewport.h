@@ -65,6 +65,8 @@ public:
 	virtual void ShowHintMessage( const char *msg );
 	virtual void ShowSpectatorGUI( void );
 	virtual void DeactivateSpectatorGUI( void );
+	virtual int GetSpectatorTopBarHeight( void );
+	virtual int GetSpectatorBottomBarHeight( void );
 	virtual void PaintBackgroundPanel( void );
 	virtual int GetTeamScore( int team );
 	virtual void ShowMortarPanel( void );
