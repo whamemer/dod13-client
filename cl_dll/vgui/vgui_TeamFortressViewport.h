@@ -323,6 +323,7 @@ public:
 	void HideCommandMenu( void );
 	void SetCurrentCommandMenu( CCommandMenu *pNewMenu );
 	void SetCurrentMenu( CMenuPanel *pMenu );
+	CMenuPanel *GetCurrentMenu( void ) { return m_pCurrentMenu; }
 
 	void ShowScoreBoard( void );
 	void HideScoreBoard( void );

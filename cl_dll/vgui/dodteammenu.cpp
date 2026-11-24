@@ -58,6 +58,27 @@ const int s_iButtonTeams[] =
 	4
 };
 
+// A team is chosen: the team menu closes and the class menu that it was opened over closes too. The server sends a class
+// menu of the new team, which the old one would block (a menu that is in the list is not opened again), and none for the
+// spectators, which would get the old class menu back
+class CMenuHandler_JoinTeam : public CMenuHandler_StringCommandWatch
+{
+public:
+	CMenuHandler_JoinTeam( const char *pszCommand ) : CMenuHandler_StringCommandWatch( pszCommand, true )
+	{
+	}
+
+	virtual void actionPerformed( Panel *panel )
+	{
+		CMenuHandler_StringCommandWatch::actionPerformed( panel );
+
+		CMenuPanel *pMenu = gViewPort->GetCurrentMenu();
+
+		if( pMenu && pMenu->GetMenuID() == MENU_CLASS )
+			gViewPort->HideTopMenu();
+	}
+};
+
 // the colors of the player list: team1, team2 and team3 of the scheme
 const int s_iTeamColors[4][3] =
 {
@@ -99,7 +120,7 @@ CDoDTeamMenu::CDoDTeamMenu( int iRemoveMe, int x, int y, int wide, int tall ) : 
 			continue;
 
 		pButton->setVisible( false );
-		pButton->addActionSignal( new CMenuHandler_StringCommandWatch( m_pButtons[i]->szCommand, true ) );
+		pButton->addActionSignal( new CMenuHandler_JoinTeam( m_pButtons[i]->szCommand ) );
 		pButton->addInputSignal( new CHandler_MenuButtonOver( this, s_iButtonTeams[i] ) );
 	}
 
