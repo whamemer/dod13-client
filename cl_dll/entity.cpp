@@ -41,6 +41,7 @@ int g_iDeadFlag = 0;
 
 extern "C"
 {
+	int CL_IsThirdPerson( void );
 	int DLLEXPORT HUD_AddEntity( int type, struct cl_entity_s *ent, const char *modelname );
 	void DLLEXPORT HUD_CreateEntities( void );
 	void DLLEXPORT HUD_StudioEvent( const struct mstudioevent_s *event, const struct cl_entity_s *entity );
@@ -130,7 +131,10 @@ int DLLEXPORT HUD_AddEntity( int type, struct cl_entity_s *ent, const char *mode
 
 	if( g_iUser1 || ( mapstate && cl_dmshowplayers->value > 0.0f ) )
 	{
-		gHUD.m_Spectator.AddOverviewEntity( type, ent, modelname );
+		// Xash3D FWGS passes the local player in the first person too, GoldSrc does not: its icon of a player was drawn
+		// under the camera icon of the own position, the black arrow of it showed around the arrow of the camera
+		if( type != ET_PLAYER || ent != gEngfuncs.GetLocalPlayer() || CL_IsThirdPerson() )
+			gHUD.m_Spectator.AddOverviewEntity( type, ent, modelname );
 
 		if( ( g_iUser1 == OBS_IN_EYE || gHUD.m_Spectator.m_pip->value == INSET_IN_EYE ) && ent->index == g_iUser2 )
 			return 0; // don't draw the player we are following in eye
