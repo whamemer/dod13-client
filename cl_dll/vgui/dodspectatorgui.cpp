@@ -91,6 +91,21 @@ const int VIEWCOMBO_WIDE = SPECTATOR_VIEW_WIDE;
 // The bars are black, ApplySchemeSettings of the original: the color (0,0,0,196), the alpha of VGUI1 is the transparency
 const int BAR_TRANSPARENCY = 255 - 196;
 
+// The x of a control of the bottom bar. The layout is 640 wide and the original keeps it at the left edge of a wide screen;
+// SPECTATOR_WIDESCREEN_FIX moves the middle of each control in proportion to the width of the screen, the sizes stay
+int BarControlX( int x, int wide )
+{
+	int iX = DODMENU_SIZE( x );
+#if SPECTATOR_WIDESCREEN_FIX
+	int iWide = DODMENU_SIZE( wide );
+	float flScale = (float)ScreenWidth / (float)DODMENU_SIZE( 640 );
+
+	if( flScale > 1.0f )
+		iX = (int)( ( iX + iWide / 2 ) * flScale ) - iWide / 2;
+#endif
+	return iX;
+}
+
 }
 
 //-----------------------------------------------------------------------------
@@ -862,11 +877,11 @@ void CDoDSpectatorGUI::Layout( void )
 	PlaceLabel( m_pExtraInfo, ScreenWidth - DODMENU_SIZE( EXTRAINFO_RIGHT ), DODMENU_SIZE( EXTRAINFO_Y ), DODMENU_SIZE( EXTRAINFO_WIDE ), DODMENU_SIZE( SCORE_TALL ), true );
 	PlaceLabel( m_pPlayerLabel, ScreenWidth / 2 - DODMENU_SIZE( PLAYERLABEL_CENTER ), DODMENU_SIZE( PLAYERLABEL_Y ), DODMENU_SIZE( PLAYERLABEL_WIDE ), DODMENU_SIZE( PLAYERLABEL_TALL ), true );
 
-	m_pConfigSettings->setBounds( DODMENU_SIZE( SETTINGS_X ), DODMENU_SIZE( CONTROL_Y ), DODMENU_SIZE( SETTINGS_WIDE ), DODMENU_SIZE( CONTROL_TALL ) );
-	m_pLeftButton->setBounds( DODMENU_SIZE( PLAYERPREV_X ), DODMENU_SIZE( CONTROL_Y ), DODMENU_SIZE( ARROW_WIDE ), DODMENU_SIZE( CONTROL_TALL ) );
-	m_pPlayerList->setBounds( DODMENU_SIZE( PLAYERCOMBO_X ), DODMENU_SIZE( CONTROL_Y ), DODMENU_SIZE( PLAYERCOMBO_WIDE ), DODMENU_SIZE( CONTROL_TALL ) );
-	m_pRightButton->setBounds( DODMENU_SIZE( PLAYERNEXT_X ), DODMENU_SIZE( CONTROL_Y ), DODMENU_SIZE( ARROW_WIDE ), DODMENU_SIZE( CONTROL_TALL ) );
-	m_pViewOptions->setBounds( DODMENU_SIZE( VIEWCOMBO_X ), DODMENU_SIZE( CONTROL_Y ), DODMENU_SIZE( VIEWCOMBO_WIDE ), DODMENU_SIZE( CONTROL_TALL ) );
+	m_pConfigSettings->setBounds( BarControlX( SETTINGS_X, SETTINGS_WIDE ), DODMENU_SIZE( CONTROL_Y ), DODMENU_SIZE( SETTINGS_WIDE ), DODMENU_SIZE( CONTROL_TALL ) );
+	m_pLeftButton->setBounds( BarControlX( PLAYERPREV_X, ARROW_WIDE ), DODMENU_SIZE( CONTROL_Y ), DODMENU_SIZE( ARROW_WIDE ), DODMENU_SIZE( CONTROL_TALL ) );
+	m_pPlayerList->setBounds( BarControlX( PLAYERCOMBO_X, PLAYERCOMBO_WIDE ), DODMENU_SIZE( CONTROL_Y ), DODMENU_SIZE( PLAYERCOMBO_WIDE ), DODMENU_SIZE( CONTROL_TALL ) );
+	m_pRightButton->setBounds( BarControlX( PLAYERNEXT_X, ARROW_WIDE ), DODMENU_SIZE( CONTROL_Y ), DODMENU_SIZE( ARROW_WIDE ), DODMENU_SIZE( CONTROL_TALL ) );
+	m_pViewOptions->setBounds( BarControlX( VIEWCOMBO_X, VIEWCOMBO_WIDE ), DODMENU_SIZE( CONTROL_Y ), DODMENU_SIZE( VIEWCOMBO_WIDE ), DODMENU_SIZE( CONTROL_TALL ) );
 }
 
 // OnThink of the original: the layout is made again when the size of the screen changes
