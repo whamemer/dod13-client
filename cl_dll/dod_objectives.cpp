@@ -252,27 +252,48 @@ void CObjectiveIcons::UpdateObjectiveIcons( void )
 	}
 }
 
+// The name of the current map without "maps/" and ".bsp", the icons of the points are named after it
+static void GetIconLevelName( char *pszLevel, int iSize )
+{
+	const char *pszLevelLong = gEngfuncs.pfnGetLevelName();
+	int length = (int)strlen( pszLevelLong ) - 4;
+
+	if( length < 5 )
+	{
+		pszLevel[0] = '\0';
+		return;
+	}
+
+	if( length - 5 >= iSize )
+		length = iSize - 1 + 5;
+
+	strncpy( pszLevel, pszLevelLong + 5, length - 5 );
+	pszLevel[length - 5] = '\0';
+}
+
+// InitHUD comes for a new map and also at the end of a full update of the HUD (ForceClientDllUpdate, a demo starts
+// recording), which sends the state of the points first: the points are forgotten only when the map is another one
+void CObjectiveIcons::ClearCapPointsOfOtherLevel( void )
+{
+	char levelname[256];
+
+	GetIconLevelName( levelname, sizeof( levelname ) );
+
+	if( strcmp( levelname, s_szIconLevel ) )
+		ClearAllCapPoints();
+}
+
 int CObjectiveIcons::MsgFunc_InitObj( const char *pszName, int iSize, void *pbuf )
 {
 	char iconName[256];
 	char levelname[256];
-	const char *levelnameLong;
-	int length;
-	char *p;
 	int num;
 
 	if( gEngfuncs.IsSpectateOnly() && m_eControlPoints[0].valid )
 		return 1;
 
 	// "maps/<name>.bsp" -> "<name>"
-	levelnameLong = gEngfuncs.pfnGetLevelName();
-	length = strlen( levelnameLong ) - 4;
-
-	strncpy( levelname, levelnameLong, length );
-	levelname[length] = 0;
-
-	p = &levelname[5];
-	memmove( levelname, p, strlen( p ) + 1 );
+	GetIconLevelName( levelname, sizeof( levelname ) );
 
 	ClearAllCapPoints();
 

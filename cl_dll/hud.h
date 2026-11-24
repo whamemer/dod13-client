@@ -482,6 +482,7 @@ public:
 	CHudMsgFunc( TimerStatus );
 	CHudMsgFunc( PlayersIn );
 	void ClearAllCapPoints( void );
+	void ClearCapPointsOfOtherLevel( void );
 	void ChangeCapPoint( int point, int newowner, int timedCap );
 	void StartCapProgress( int point, int newOwner, float time );
 	void CancelCapProgress( int point, int owner );

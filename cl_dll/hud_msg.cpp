@@ -97,8 +97,9 @@ void CHud::MsgFunc_InitHUD( const char *pszName, int iSize, void *pbuf )
 	//Probably not a good place to put this.
 	pBeam = pBeam2 = NULL;
 
-	// the points of the new map come with InitObj (the original forgets them in VidInit)
-	m_ObjectiveIcons.ClearAllCapPoints();
+	// the points of the new map come with InitObj (the original forgets them in VidInit); a full update of the HUD
+	// on the same map ends with InitHUD too, after the points
+	m_ObjectiveIcons.ClearCapPointsOfOtherLevel();
 
 	DoD_LoadClientEnts( gEngfuncs.pfnGetLevelName() );
 }
