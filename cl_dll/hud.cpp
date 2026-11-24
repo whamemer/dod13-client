@@ -1290,7 +1290,13 @@ void CHud::GetMapBounds( int &x, int &y, int &w, int &h )
 		y = m_iSmallMapY;
 
 		if( g_iUser1 )
+		{
+#if SPECTATOR_BAR_FIX
+			y += GetSpectatorTopBarHeight() + YRES( 2 );
+#else
 			y += (int)( ScreenHeight / 480.0 * 54.0 + 0.5 );
+#endif
+		}
 
 		w = m_iSmallMapWidth;
 		h = m_iSmallMapHeight;
@@ -1302,6 +1308,12 @@ void CHud::GetMapBounds( int &x, int &y, int &w, int &h )
 		w = 0;
 		h = 0;
 	}
+}
+
+// The height of the top bar of the spectator GUI in pixels, the HUD of a spectator is placed under it
+int CHud::GetSpectatorTopBarHeight( void )
+{
+	return gDoDViewPortInterface ? gDoDViewPortInterface->GetSpectatorTopBarHeight() : 0;
 }
 
 // The rectangle of the map in the pixels of the HUD, the minimap moved from the corner by the safe area. The overlays of the map

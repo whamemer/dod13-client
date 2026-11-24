@@ -560,9 +560,17 @@ int CObjectiveIcons::Draw( float flTime )
 		int minutes, seconds;
 
 		if( g_iUser1 )
+		{
+#if SPECTATOR_BAR_FIX
+			y = gHUD.GetSpectatorTopBarHeight() + YRES( 2 );
+#else
 			y = YRES( 54 );
+#endif
+		}
 		else
+		{
 			y = 2;
+		}
 
 		gEngfuncs.pfnSPR_Set( TimerHUD, 255, 255, 255 );
 		gEngfuncs.pfnSPR_DrawHoles( 0, 0, y, TimerHUDArea );
@@ -596,9 +604,17 @@ int CObjectiveIcons::Draw( float flTime )
 			x = XRES( gHUD.m_Spectator.m_OverviewData.insetWindowX ) + XRES( gHUD.m_Spectator.m_OverviewData.insetWindowWidth ) + XRES( 2 );
 
 		if( g_iUser1 )
+		{
+#if SPECTATOR_BAR_FIX
+			y = gHUD.GetSpectatorTopBarHeight() + YRES( 2 );
+#else
 			y = YRES( 54 );
+#endif
+		}
 		else
+		{
 			y = YRES( 2 );
+		}
 
 		iconW = m_iconarea.right - m_iconarea.left + 2;
 		mapState = gHUD.GetMinimapState();

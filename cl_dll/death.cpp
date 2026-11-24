@@ -114,7 +114,13 @@ int CHudDeathNotice::Draw( float flTime )
 
 		// under the bar of the spectator
 		if( g_iUser1 )
+		{
+#if SPECTATOR_BAR_FIX
+			y = gHUD.GetSpectatorTopBarHeight() + 20;
+#else
 			y = (int)( (float)ScreenHeight / 480.0f * 42.0f + 0.5f ) + 20;
+#endif
+		}
 	}
 
 	i = 0;

@@ -1154,6 +1154,7 @@ public:
 
 	void InitMapBounds( void );
 	void GetMapBounds( int &x, int &y, int &w, int &h );
+	int GetSpectatorTopBarHeight( void );
 	void GetMapViewBounds( int &x, int &y, int &w, int &h );
 
 	bool IsInMGDeploy( void );

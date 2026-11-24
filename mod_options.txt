@@ -5,6 +5,7 @@
 FOG_MINIMAP_FIX=ON # Fix of the fog, the original turns it off while the map is shown, so it works only with the map hidden completely
 SCOPE_WIDESCREEN_FIX=ON # Fix of the sniper scope, its frame does not cover the screen on the widescreen resolutions
 MINIMAP_SPECTATOR_FIX=ON # Fix of the team icons of the map while spectating, they follow the team of the watched player
+SPECTATOR_BAR_FIX=ON # Fix of the HUD of a spectator, the minimap, the objective icons, the round timer and the kills were placed for the top bar of 52 of Spectator.res and went under the bar of 64 that the spectator GUI makes
 PARTICLE_POOL_FIX=ON # Fix of the crash when the pool of the particles is full (a mortar shell in a group of players), the original writes into the particle that it did not get
 
 GAMEDIR=dod # Gamedir path
