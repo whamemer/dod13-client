@@ -18,6 +18,7 @@
 // the fog of the client, it is drawn in HUD_DrawTransparentTriangles
 //
 
+#include <stdlib.h>
 #include <string.h>
 
 #include "hud.h"
@@ -51,8 +52,10 @@ namespace
 
 const float WATER_FOG_DENSITY = 0.002f;
 
+// the water model of the map that is fogged by the client, found once from the BSP
 char s_szWaterLevel[64];
-char s_szWaterTexture[16];
+int s_iWaterModel = -1;
+bool s_bWaterFog;
 float s_flWaterColor[3];
 
 int ReadInt( const byte *p )
@@ -62,6 +65,53 @@ int ReadInt( const byte *p )
 	memcpy( &i, p, sizeof( i ) );
 
 	return i;
+}
+
+short ReadShort( const byte *p )
+{
+	short i;
+
+	memcpy( &i, p, sizeof( i ) );
+
+	return i;
+}
+
+// The average color of a miptex at iOffset of a file (a WAD or the BSP): the name, the width, the height and the offsets
+// of the four mips, the palette is after the last one; false when the miptex is not in the file
+bool MiptexColor( const byte *pFile, int iLength, int iOffset, float *pflColor )
+{
+	if( iOffset < 0 || iOffset + 40 > iLength )
+		return false;
+
+	const byte *pMip = pFile + iOffset;
+	int iWide = ReadInt( pMip + 16 );
+	int iTall = ReadInt( pMip + 20 );
+	int iPixels = ReadInt( pMip + 24 );
+
+	if( iWide <= 0 || iTall <= 0 || iWide > 4096 || iTall > 4096 || iPixels <= 0 )
+		return false;
+
+	int iPalette = ReadInt( pMip + 36 ) + ( iWide / 8 ) * ( iTall / 8 ) + 2;
+
+	if( iOffset + iPixels + iWide * iTall > iLength || iPalette <= 0 || iOffset + iPalette + 768 > iLength )
+		return false;
+
+	const byte *pPalette = pMip + iPalette;
+	double flSum[3] = { 0, 0, 0 };
+
+	for( int p = 0; p < iWide * iTall; p++ )
+	{
+		const byte *pColor = pPalette + pMip[iPixels + p] * 3;
+
+		flSum[0] += pColor[0];
+		flSum[1] += pColor[1];
+		flSum[2] += pColor[2];
+	}
+
+	for( int c = 0; c < 3; c++ )
+		pflColor[c] = (float)( flSum[c] / ( iWide * iTall ) );
+
+	return true;
 }
 
 // The average color of a texture of a WAD3 file, false when the file or the texture is not there
@@ -94,37 +144,8 @@ bool TextureColorFromWad( const char *pszWad, const char *pszTexture, float *pfl
 			if( stricmp( szName, pszTexture ) )
 				continue;
 
-			// the miptex: the name, the width, the height and the offsets of the four mips, the palette after the last one
-			int iOffset = ReadInt( pLump );
-
-			if( iOffset < 0 || iOffset + 40 > iLength )
-				break;
-
-			const byte *pMip = pFile + iOffset;
-			int iWide = ReadInt( pMip + 16 );
-			int iTall = ReadInt( pMip + 20 );
-			int iPixels = ReadInt( pMip + 24 );
-			int iPalette = ReadInt( pMip + 36 ) + ( iWide / 8 ) * ( iTall / 8 ) + 2;
-
-			if( iWide <= 0 || iTall <= 0 || iOffset + iPixels + iWide * iTall > iLength || iOffset + iPalette + 768 > iLength )
-				break;
-
-			const byte *pPalette = pMip + iPalette;
-			double flSum[3] = { 0, 0, 0 };
-
-			for( int p = 0; p < iWide * iTall; p++ )
-			{
-				const byte *pColor = pPalette + pMip[iPixels + p] * 3;
-
-				flSum[0] += pColor[0];
-				flSum[1] += pColor[1];
-				flSum[2] += pColor[2];
-			}
-
-			for( int c = 0; c < 3; c++ )
-				pflColor[c] = (float)( flSum[c] / ( iWide * iTall ) );
-
-			bFound = true;
+			bFound = MiptexColor( pFile, iLength, ReadInt( pLump ), pflColor );
+			break;
 		}
 	}
 
@@ -133,24 +154,23 @@ bool TextureColorFromWad( const char *pszWad, const char *pszTexture, float *pfl
 	return bFound;
 }
 
-// The average color of a texture of the map: the WADs are the ones of the key "wad" of the worldspawn, by their names
-// in the game directory
-void GetWaterColor( const char *pszTexture, float *pflColor )
+// The lumps of a BSP of version 30 that are read here
+enum
 {
-	// a dark green water when the texture is not found
-	pflColor[0] = 40.0f;
-	pflColor[1] = 50.0f;
-	pflColor[2] = 40.0f;
+	BSP_ENTITIES = 0,
+	BSP_TEXTURES = 2,
+	BSP_TEXINFO = 6,
+	BSP_FACES = 7,
+	BSP_MODELS = 14,
+	BSP_LUMPS = 15
+};
 
-	int iLength = 0;
-	byte *pBsp = gEngfuncs.COM_LoadFile( gEngfuncs.pfnGetLevelName(), 5, &iLength );
-
-	if( !pBsp )
-		return;
-
-	// the entities are the lump 0 of the BSP, the worldspawn is the first one
-	int iEntities = iLength >= 12 ? ReadInt( pBsp + 4 ) : -1;
-	int iEntitiesLength = iLength >= 12 ? ReadInt( pBsp + 8 ) : 0;
+// The average color of a texture that is not in the BSP: the WADs are the ones of the key "wad" of the worldspawn, by their
+// names in the game directory
+void WadTextureColor( const byte *pBsp, int iLength, const char *pszTexture, float *pflColor )
+{
+	int iEntities = ReadInt( pBsp + 4 + BSP_ENTITIES * 8 );
+	int iEntitiesLength = ReadInt( pBsp + 8 + BSP_ENTITIES * 8 );
 
 	if( iEntities > 0 && iEntitiesLength > 0 && iEntities + iEntitiesLength <= iLength )
 	{
@@ -190,8 +210,106 @@ void GetWaterColor( const char *pszTexture, float *pflColor )
 
 		delete[] pszEntities;
 	}
+}
+
+// The water model *iModel of the map from the BSP file (the structures of the surfaces of the engine differ between the
+// engines, the file is the same): false when the engine fogs it (a warping '!' texture) or the file can't be read, else
+// the color is the average color of its texture
+bool GetPlainWaterColor( int iModel, float *pflColor )
+{
+	// a dark green water when the texture is not found
+	pflColor[0] = 40.0f;
+	pflColor[1] = 50.0f;
+	pflColor[2] = 40.0f;
+
+	int iLength = 0;
+	byte *pBsp = gEngfuncs.COM_LoadFile( gEngfuncs.pfnGetLevelName(), 5, &iLength );
+
+	if( !pBsp )
+		return false;
+
+	bool bPlain = false;
+
+	if( iLength >= 4 + BSP_LUMPS * 8 && ReadInt( pBsp ) == 30 )
+	{
+		int iModels = ReadInt( pBsp + 4 + BSP_MODELS * 8 ), iModelsLength = ReadInt( pBsp + 8 + BSP_MODELS * 8 );
+		int iFaces = ReadInt( pBsp + 4 + BSP_FACES * 8 ), iFacesLength = ReadInt( pBsp + 8 + BSP_FACES * 8 );
+		int iTexinfo = ReadInt( pBsp + 4 + BSP_TEXINFO * 8 ), iTexinfoLength = ReadInt( pBsp + 8 + BSP_TEXINFO * 8 );
+		int iTextures = ReadInt( pBsp + 4 + BSP_TEXTURES * 8 ), iTexturesLength = ReadInt( pBsp + 8 + BSP_TEXTURES * 8 );
+
+		// dmodel_t is 64 bytes (firstface at 56, numfaces at 60), dface_t 20 (texinfo at 10), texinfo_t 40 (miptex at 32)
+		bool bValid = iModels > 0 && iModels + iModelsLength <= iLength && iFaces > 0 && iFaces + iFacesLength <= iLength &&
+			iTexinfo > 0 && iTexinfo + iTexinfoLength <= iLength && iTextures > 0 && iTextures + iTexturesLength <= iLength &&
+			iModel > 0 && ( iModel + 1 ) * 64 <= iModelsLength && iTexturesLength >= 4;
+
+		if( bValid )
+		{
+			const byte *pModel = pBsp + iModels + iModel * 64;
+			int iFirstFace = ReadInt( pModel + 56 );
+			int iNumFaces = ReadInt( pModel + 60 );
+			int iNumMiptex = ReadInt( pBsp + iTextures );
+			int iMiptex = -1;
+
+			bPlain = iNumFaces > 0;
+
+			for( int i = 0; i < iNumFaces && bPlain; i++ )
+			{
+				int iFace = iFirstFace + i;
+
+				if( iFace < 0 || ( iFace + 1 ) * 20 > iFacesLength )
+				{
+					bPlain = false;
+					break;
+				}
+
+				int iInfo = ReadShort( pBsp + iFaces + iFace * 20 + 10 );
+
+				if( iInfo < 0 || ( iInfo + 1 ) * 40 > iTexinfoLength )
+				{
+					bPlain = false;
+					break;
+				}
+
+				int iTexture = ReadInt( pBsp + iTexinfo + iInfo * 40 + 32 );
+
+				if( iTexture < 0 || iTexture >= iNumMiptex || 4 + ( iTexture + 1 ) * 4 > iTexturesLength )
+				{
+					bPlain = false;
+					break;
+				}
+
+				int iOffset = ReadInt( pBsp + iTextures + 4 + iTexture * 4 );
+
+				if( iOffset < 0 || iTextures + iOffset + 16 > iLength )
+				{
+					bPlain = false;
+					break;
+				}
+
+				// the engine fogs a warping water itself; a water brush can have faces of the sky (dod_sturm), not its color
+				if( pBsp[iTextures + iOffset] == '!' )
+					bPlain = false;
+				else if( iMiptex < 0 && strnicmp( (const char *)pBsp + iTextures + iOffset, "sky", 4 ) )
+					iMiptex = iTextures + iOffset;
+			}
+
+			if( bPlain && iMiptex >= 0 )
+			{
+				char szTexture[17];
+
+				memcpy( szTexture, pBsp + iMiptex, 16 );
+				szTexture[16] = '\0';
+
+				// a texture of the BSP has its mips there, an outer one is in a WAD
+				if( iMiptex + 40 > iLength || !ReadInt( pBsp + iMiptex + 24 ) || !MiptexColor( pBsp, iLength, iMiptex, pflColor ) )
+					WadTextureColor( pBsp, iLength, szTexture, pflColor );
+			}
+		}
+	}
 
 	gEngfuncs.COM_FreeFile( pBsp );
+
+	return bPlain;
 }
 
 }
@@ -210,39 +328,23 @@ static void RenderWaterFog( void )
 
 	cl_entity_t *pWater = gEngfuncs.GetEntityByIndex( iWater );
 
-	if( !pWater || !pWater->model || pWater->model->type != mod_brush )
+	// only the name of the model is read, the first field of model_t in every engine: "*139" is the model 139 of the BSP
+	if( !pWater || !pWater->model || pWater->model->name[0] != '*' )
 		return;
 
-	model_t *pModel = pWater->model;
-	const char *pszTexture = NULL;
-
-	for( int i = 0; i < pModel->nummodelsurfaces; i++ )
-	{
-		msurface_t *pSurface = &pModel->surfaces[pModel->firstmodelsurface + i];
-
-		if( !pSurface->texinfo || !pSurface->texinfo->texture )
-			continue;
-
-		// the engine fogs a warping water itself
-		if( pSurface->texinfo->texture->name[0] == '!' )
-			return;
-
-		if( !pszTexture )
-			pszTexture = pSurface->texinfo->texture->name;
-	}
-
-	if( !pszTexture )
-		return;
-
+	int iModel = atoi( pWater->model->name + 1 );
 	const char *pszLevel = gEngfuncs.pfnGetLevelName();
 
-	if( strcmp( pszLevel, s_szWaterLevel ) || strcmp( pszTexture, s_szWaterTexture ) )
+	if( iModel != s_iWaterModel || strcmp( pszLevel, s_szWaterLevel ) )
 	{
 		strlcpy( s_szWaterLevel, pszLevel, sizeof( s_szWaterLevel ) );
-		strlcpy( s_szWaterTexture, pszTexture, sizeof( s_szWaterTexture ) );
+		s_iWaterModel = iModel;
 
-		GetWaterColor( pszTexture, s_flWaterColor );
+		s_bWaterFog = GetPlainWaterColor( iModel, s_flWaterColor );
 	}
+
+	if( !s_bWaterFog )
+		return;
 
 	// an exponential fog of the density, the range only has to be valid for TriAPI Fog
 	gEngfuncs.pTriAPI->FogParams( WATER_FOG_DENSITY, 1 );
