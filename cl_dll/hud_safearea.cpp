@@ -1,3 +1,4 @@
+// Copyright (c) 2026 WHAMER
 //
 // hud_safearea.cpp
 //

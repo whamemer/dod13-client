@@ -1,3 +1,4 @@
+// Copyright (c) 2026 WHAMER
 //
 // dod_fontplat.h
 //
