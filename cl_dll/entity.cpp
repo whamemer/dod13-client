@@ -1279,8 +1279,14 @@ void DLLEXPORT HUD_TempEntUpdate (
 							{
 								damp = 0;		// Stop
 								pTemp->flags &= ~( FTENT_ROTATE | FTENT_GRAVITY | FTENT_SLOWGRAVITY | FTENT_COLLIDEWORLD | FTENT_SMOKETRAIL);
-								pTemp->entity.angles[0] = 0;
-								pTemp->entity.angles[2] = 0;
+#if CORPSE_ANGLES_FIX
+								// a corpse keeps its angles when it lands
+								if( !( pTemp->flags & FTENT_CORPSE ) )
+#endif
+								{
+									pTemp->entity.angles[0] = 0;
+									pTemp->entity.angles[2] = 0;
+								}
 							}
 						}
 					}
@@ -1312,8 +1318,7 @@ void DLLEXPORT HUD_TempEntUpdate (
 						{
 
 							VectorScale( pTemp->entity.baseline.origin, damp, pTemp->entity.baseline.origin );
-#if CORPSE_LANDING_FIX
-							// a corpse keeps its angles when it lands
+#if CORPSE_ANGLES_FIX
 							if( !( pTemp->flags & FTENT_CORPSE ) )
 #endif
 							VectorScale( pTemp->entity.angles, 0.9, pTemp->entity.angles );

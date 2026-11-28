@@ -565,6 +565,11 @@ int CHudDodIcons::MsgFunc_ClCorpse( const char *pszName, int iSize, void *pbuf )
 	vAngles.y = READ_ANGLE();
 	vAngles.z = READ_ANGLE();
 
+#if CORPSE_ANGLES_FIX
+	// the server sends the pitch of the entity, a player is drawn with it divided by -3
+	vAngles.x = -vAngles.x / 3.0f;
+#endif
+
 	iSequence = READ_BYTE();
 	iBody = READ_SHORT();
 	iTeam = READ_BYTE();

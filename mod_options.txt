@@ -8,7 +8,7 @@ MINIMAP_SPECTATOR_FIX=ON # Fix of the team icons of the map while spectating, th
 SPECTATOR_BAR_FIX=ON # Fix of the HUD of a spectator, the minimap, the objective icons, the round timer and the kills were placed for the top bar of 52 of Spectator.res and went under the bar of 64 that the spectator GUI makes
 SPECTATOR_WIDESCREEN_FIX=ON # Fix of the bottom bar of the spectator GUI on the widescreen resolutions, its controls were pressed to the left edge as in the layout of 640x480, they are spread over the width
 PARTICLE_POOL_FIX=ON # Fix of the crash when the pool of the particles is full (a mortar shell in a group of players), the original writes into the particle that it did not get
-CORPSE_LANDING_FIX=ON # Fix of the corpse turning when it lands, the original scales its angles by 0.9 like a bouncing shell, a yaw of 178 became 160
+CORPSE_ANGLES_FIX=ON # Fix of the corpse twitching at the end of the fall: it gets the pitch of the dying player (the server sends 3 times more with the opposite sign) and keeps its angles when it lands, the original scaled them by 0.9 (a yaw of 178 became 160) and zeroed the pitch
 
 GAMEDIR=dod # Gamedir path
 
