@@ -1312,6 +1312,10 @@ void DLLEXPORT HUD_TempEntUpdate (
 						{
 
 							VectorScale( pTemp->entity.baseline.origin, damp, pTemp->entity.baseline.origin );
+#if CORPSE_LANDING_FIX
+							// a corpse keeps its angles when it lands
+							if( !( pTemp->flags & FTENT_CORPSE ) )
+#endif
 							VectorScale( pTemp->entity.angles, 0.9, pTemp->entity.angles );
 						}
 					}
