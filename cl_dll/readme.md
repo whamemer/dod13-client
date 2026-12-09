@@ -549,6 +549,7 @@ the assets of the APK in `android/app/build.gradle`. If the directory is missing
 * The HL weapons, monsters and the VGUI1 TF menus are gone; there is no server code.
 * `CHudHealth` is removed; `CHudDodIcons` draws the health, and the `Damage` message goes to `CHud::MsgFunc_Damage` like in the original.
 * `CHudBattery`, `CHudFlashlight`, `CHudGeiger`, `CHudAmmoSecondary` and `HistoryResource` are removed.
+* `CHudMOTD` and `CHudScoreboard` are removed; the MOTD and the scoreboard are the VGUI panels only, like in the original.
 * `pm_shared` is the one of Day of Defeat: prone, bipod, mortar, stamina jump, DoD materials and step sounds. It is built as C++ (in hlsdk-portable it is C): `vec3_t` is the `Vector` class, the parameters that are changed by the function are `Vector &`, and `pm_math.cpp` is the only implementation of the vector math (`Length`, `VectorMA`, `VectorNormalize`, `AngleVectors` and the others), the copies of `util.cpp` are removed.
 * There is no STL in the client, MiniUTL is used instead, and CMake builds the project as C++11 (MiniUTL needs `static_assert`).
 * The view is the DoD one: lateral bob only, a second view for the map, the death camera, mortar pitch.
@@ -1134,6 +1135,7 @@ CMake упаковывает весь каталог в `extras.pk3` (польз
 * Оружие HL, монстры и меню VGUI1 TF удалены; серверного кода нет.
 * `CHudHealth` удалён; здоровье рисует `CHudDodIcons`, а сообщение `Damage` идёт в `CHud::MsgFunc_Damage`, как в оригинале.
 * `CHudBattery`, `CHudFlashlight`, `CHudGeiger`, `CHudAmmoSecondary` и `HistoryResource` удалены.
+* `CHudMOTD` и `CHudScoreboard` удалены; MOTD и таблица счёта есть только в виде панелей VGUI, как в оригинале.
 * `pm_shared` это код Day of Defeat: положение лёжа, сошки, миномёт, прыжок на выносливости, материалы и звуки шагов DoD. Он собирается как C++ (в hlsdk-portable это C): `vec3_t` это класс `Vector`, параметры, которые изменяет функция, это `Vector &`, а `pm_math.cpp` это единственная реализация векторной математики (`Length`, `VectorMA`, `VectorNormalize`, `AngleVectors` и другие), копии из `util.cpp` удалены.
 * STL в клиенте нет, вместо него MiniUTL, а CMake собирает проект как C++11 (MiniUTL нужен `static_assert`).
 * Вид как в DoD: только боковое покачивание, второй вид для карты, камера смерти, наклон миномёта.
