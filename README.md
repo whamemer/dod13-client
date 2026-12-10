@@ -75,9 +75,10 @@ C99 and C++11 compiler (MSVC, GCC or Clang) and either Python 3 (waf) or CMake 3
 
 ### Options
 `mod_options.txt` holds the options of the build, both build systems read it. `GAMEDIR` and `CLIENT_INSTALL_DIR` say where the
-client is installed. Every fix of a bug of the original game has its own macro (`FOG_MINIMAP_FIX`, `SCOPE_WIDESCREEN_FIX`,
-`MINIMAP_SPECTATOR_FIX`), all are `ON`. Set one to `OFF` to get the behavior of the original. They are described in
-[cl_dll/readme.md](cl_dll/readme.md#fixes-of-the-bugs-of-the-original-game).
+client is installed. Every fix of a bug of the original game has its own macro (for example `FOG_MINIMAP_FIX` or
+`CORPSE_ANGLES_FIX`), all are `ON`. Set one to `OFF` to get the behavior of the original. They are described in
+[cl_dll/readme.md](cl_dll/readme.md#fixes-of-the-bugs-of-the-original-game). The server has its own `mod_options.txt` in
+`3rdparty/ReGameDLL_DOD`.
 
 CMake also builds the main menu (`menu.dll`, option `BUILD_MAINUI`, `-DBUILD_MAINUI=OFF` turns it off), the server from the
 submodule `3rdparty/ReGameDLL_DOD` (`dod.dll` in `dod/dlls`, option `BUILD_SERVER`, `-DBUILD_SERVER=OFF` turns it off) and packs
@@ -206,9 +207,10 @@ git clone https://github.com/whamemer/dod13-client --recursive
 
 ### Параметры
 `mod_options.txt` содержит параметры сборки, его читают обе системы сборки. `GAMEDIR` и `CLIENT_INSTALL_DIR` говорят, куда
-устанавливается клиент. У каждого исправления бага оригинальной игры есть свой макрос (`FOG_MINIMAP_FIX`, `SCOPE_WIDESCREEN_FIX`,
-`MINIMAP_SPECTATOR_FIX`), все они `ON`. Поставьте `OFF`, чтобы получить поведение оригинала. Они описаны в
-[cl_dll/readme.md](cl_dll/readme.md#исправления-багов-оригинальной-игры).
+устанавливается клиент. У каждого исправления бага оригинальной игры есть свой макрос (например `FOG_MINIMAP_FIX` или
+`CORPSE_ANGLES_FIX`), все они `ON`. Поставьте `OFF`, чтобы получить поведение оригинала. Они описаны в
+[cl_dll/readme.md](cl_dll/readme.md#исправления-багов-оригинальной-игры). У сервера свой `mod_options.txt` в
+`3rdparty/ReGameDLL_DOD`.
 
 CMake также собирает главное меню (`menu.dll`, параметр `BUILD_MAINUI`, `-DBUILD_MAINUI=OFF` отключает его), сервер из подмодуля
 `3rdparty/ReGameDLL_DOD` (`dod.dll` в `dod/dlls`, параметр `BUILD_SERVER`, `-DBUILD_SERVER=OFF` отключает его) и упаковывает
