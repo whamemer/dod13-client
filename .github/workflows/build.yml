@@ -166,7 +166,7 @@ jobs:
 
   android:
     runs-on: ubuntu-latest
-    # The APK has the client, the menu and the extras inside. The Android build is the youngest one, so its failure does not fail the whole run
+    # The APK has the client, the menu, the server, the bots and the extras inside. The Android build is the youngest one, so its failure does not fail the whole run
     continue-on-error: true
     steps:
     - name: Checkout
@@ -303,8 +303,8 @@ jobs:
         * `windows_x64`, `linux` (32-bit) and `linux_x64` are built by the CI and not tested yet.
         * `macos_arm64` and `macos_x64` (Apple Silicon and Intel) are built by the CI and not tested yet; a macOS archive is here only
           if its build passed.
-        * `android` is a debug APK (arm64-v8a and armeabi-v7a) with the client, the server, the menu and the extras inside. It starts
-          the game in the installed Xash3D FWGS app and is checked on a phone.
+        * `android` is a debug APK (arm64-v8a and armeabi-v7a) with the client, the server, the bots, the menu and the extras inside. It
+          starts the game with the bots in the installed Xash3D FWGS app and is checked on a phone.
         NOTES
         shopt -s nullglob
         gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \

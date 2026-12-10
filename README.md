@@ -44,7 +44,7 @@ bots).
 4. Run `xash3d.exe -game dod`.
 
 On **Android** install the APK next to the Xash3D FWGS app: it declares itself as a mod of that app (`su.xash.engine.MOD`). The
-client, the menu and the extras are inside the APK, the game files of the original game (`valve`, `dod`) are not.
+client, the menu, the server, the bots and the extras are inside the APK, the game files of the original game (`valve`, `dod`) are not.
 
 ### Bots
 The bots are [YaPB for Day of Defeat](https://github.com/whamemer/yapb), a server library that loads the library of the game
@@ -52,13 +52,14 @@ The bots are [YaPB for Day of Defeat](https://github.com/whamemer/yapb), a serve
 * Windows 32-bit: `xash3d.exe -game dod -dll dlls/yapb.dll`;
 * Linux: `./xash3d -game dod -dll dlls/yapb.so`;
 * 64-bit Windows and Linux, macOS: `-dll @yapb` (the engine adds the name of the platform, `yapb_amd64.dll`,
-  `yapb_arm64.dylib`); the bots load the server of the archive for the same platform.
+  `yapb_arm64.dylib`); the bots load the server of the archive for the same platform;
+* Android: the APK starts the engine with `-dll @yapb` itself (`libyapb_android_arm64.so` inside the APK).
 
-Without `-dll` the game runs as before, without the bots. A server started this way gets 14 bots (`yb_quota 14`, seven a side) of
+Without `-dll` the game runs as before, without the bots (not on Android, the APK always gives it). A server started this way gets 14 bots (`yb_quota 14`, seven a side) of
 the difficulty 2 (`yb_difficulty`, `0` .. `4`); `yb menu` opens the menu of the bots. The configs of the bots
 (`addons/yapb/conf`) and their graphs for the maps of the game (`addons/yapb/data/graph`) are in `extras.pk3`, a file with the
 same path in `dod/` takes their place. What the bots do in Day of Defeat is described in
-[docs.md](https://github.com/whamemer/yapb/blob/dod/docs.md) of YaPB. There are no bots on Android yet.
+[docs.md](https://github.com/whamemer/yapb/blob/dod/docs.md) of YaPB.
 
 ### Notes
 * **The view does not tilt when strafing.** The tilt comes from the server cvar `sv_rollangle`. The default of GoldSrc is `2`, the
@@ -97,7 +98,7 @@ client is installed. Every fix of a bug of the original game has its own macro (
 
 CMake also builds the main menu (`menu.dll`, option `BUILD_MAINUI`, `-DBUILD_MAINUI=OFF` turns it off), the server from the
 submodule `3rdparty/ReGameDLL_DOD` (`dod.dll` in `dod/dlls`, option `BUILD_SERVER`, `-DBUILD_SERVER=OFF` turns it off), the bots
-from the submodule `3rdparty/yapb` (`yapb.dll` in `dod/dlls`, option `BUILD_BOTS`, off on Android) and packs
+from the submodule `3rdparty/yapb` (`yapb.dll` in `dod/dlls`, option `BUILD_BOTS`) and packs
 `3rdparty/dod13client-extras` with the configs of the bots (`3rdparty/yapb/cfg/addons/yapb`) into `extras.pk3`; all of them end
 up in the game directory with the client. The bots need a C++20 compiler and CMake 3.22. waf builds the client and `extras.pk3`
 only.
@@ -130,8 +131,8 @@ cd android
 ./gradlew assembleDebug
 ```
 It needs JDK 17, Android SDK 34, NDK 26.1.10909125 and CMake 3.22.1 (see `android/app/build.gradle`). The APK is
-`android/app/build/outputs/apk/debug/app-debug.apk`. It holds the client and the menu for arm64-v8a and armeabi-v7a, and the
-extras as its assets (the engine mounts them as the files of the game). `assembleRelease` makes an APK that is not signed, so the
+`android/app/build/outputs/apk/debug/app-debug.apk`. It holds the client, the menu, the server and the bots for arm64-v8a and armeabi-v7a,
+and the extras with the configs of the bots as its assets (the engine mounts them as the files of the game). `assembleRelease` makes an APK that is not signed, so the
 debug one is what the CI publishes. The APK is checked on a phone.
 
 ## Credits
@@ -194,7 +195,7 @@ Day of Defeat из Steam-версии игры. Он заменяет `client.dl
 4. Запустите `xash3d.exe -game dod`.
 
 На **Android** установите APK рядом с приложением Xash3D FWGS: он объявляет себя модом этого приложения (`su.xash.engine.MOD`).
-Клиент, меню и extras находятся внутри APK, файлов оригинальной игры (`valve`, `dod`) в нём нет.
+Клиент, меню, сервер, боты и extras находятся внутри APK, файлов оригинальной игры (`valve`, `dod`) в нём нет.
 
 ### Боты
 Боты — это [YaPB для Day of Defeat](https://github.com/whamemer/yapb), серверная библиотека, которая загружает библиотеку игры
@@ -202,12 +203,13 @@ Day of Defeat из Steam-версии игры. Он заменяет `client.dl
 * Windows 32 бита: `xash3d.exe -game dod -dll dlls/yapb.dll`;
 * Linux: `./xash3d -game dod -dll dlls/yapb.so`;
 * 64-битные Windows и Linux, macOS: `-dll @yapb` (движок добавляет имя платформы, `yapb_amd64.dll`, `yapb_arm64.dylib`); боты
-  загружают сервер из архива для той же платформы.
+  загружают сервер из архива для той же платформы;
+* Android: APK сам запускает движок с `-dll @yapb` (`libyapb_android_arm64.so` внутри APK).
 
-Без `-dll` игра работает как раньше, без ботов. На сервере, запущенном так, 14 ботов (`yb_quota 14`, по семь на сторону)
+Без `-dll` игра работает как раньше, без ботов (кроме Android, там APK передаёт его всегда). На сервере, запущенном так, 14 ботов (`yb_quota 14`, по семь на сторону)
 сложности 2 (`yb_difficulty`, от `0` до `4`); `yb menu` открывает меню ботов. Конфиги ботов (`addons/yapb/conf`) и их графы для
 карт игры (`addons/yapb/data/graph`) лежат в `extras.pk3`, файл с тем же путём в `dod/` заменяет их. Что боты делают в Day of
-Defeat, описано в [docs.md](https://github.com/whamemer/yapb/blob/dod/docs.md#russian) YaPB. На Android ботов пока нет.
+Defeat, описано в [docs.md](https://github.com/whamemer/yapb/blob/dod/docs.md#russian) YaPB.
 
 ### Примечания
 * **Вид не наклоняется при стрейфе.** Наклон задаёт серверная переменная `sv_rollangle`. Умолчание GoldSrc равно `2`,
@@ -246,7 +248,7 @@ git clone https://github.com/whamemer/dod13-client --recursive
 
 CMake также собирает главное меню (`menu.dll`, параметр `BUILD_MAINUI`, `-DBUILD_MAINUI=OFF` отключает его), сервер из подмодуля
 `3rdparty/ReGameDLL_DOD` (`dod.dll` в `dod/dlls`, параметр `BUILD_SERVER`, `-DBUILD_SERVER=OFF` отключает его), ботов из подмодуля
-`3rdparty/yapb` (`yapb.dll` в `dod/dlls`, параметр `BUILD_BOTS`, на Android выключен) и упаковывает `3rdparty/dod13client-extras`
+`3rdparty/yapb` (`yapb.dll` в `dod/dlls`, параметр `BUILD_BOTS`) и упаковывает `3rdparty/dod13client-extras`
 вместе с конфигами ботов (`3rdparty/yapb/cfg/addons/yapb`) в `extras.pk3`; всё это попадает в каталог игры вместе с клиентом.
 Ботам нужен компилятор C++20 и CMake 3.22. waf собирает только клиент и `extras.pk3`.
 
@@ -278,8 +280,8 @@ cd android
 ./gradlew assembleDebug
 ```
 Нужны JDK 17, Android SDK 34, NDK 26.1.10909125 и CMake 3.22.1 (см. `android/app/build.gradle`). APK лежит в
-`android/app/build/outputs/apk/debug/app-debug.apk`. В нём клиент и меню для arm64-v8a и armeabi-v7a, а extras это его assets
-(движок монтирует их как файлы игры). `assembleRelease` делает неподписанный APK, поэтому CI публикует debug-вариант. APK
+`android/app/build/outputs/apk/debug/app-debug.apk`. В нём клиент, меню, сервер и боты для arm64-v8a и armeabi-v7a, а extras с конфигами
+ботов это его assets (движок монтирует их как файлы игры). `assembleRelease` делает неподписанный APK, поэтому CI публикует debug-вариант. APK
 проверен на телефоне.
 
 ## Благодарности

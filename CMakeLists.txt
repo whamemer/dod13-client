@@ -59,12 +59,8 @@ option(POLLY "Enable pollyhedral optimization" OFF)
 option(ANDROID_APK "Enable APK styled deploy" OFF)
 
 # the bots (YaPB for Day of Defeat, 3rdparty/yapb) are a server library that loads the library of the game: the engine starts them with
-# -dll. They need C++20 and CMake 3.22; on Android the APK has no way to give the engine -dll yet
-if(${CMAKE_SYSTEM_NAME} STREQUAL "Android")
-	option(BUILD_BOTS "Build the bots (YaPB), they are installed into dlls of the game directory" OFF)
-else()
-	option(BUILD_BOTS "Build the bots (YaPB), they are installed into dlls of the game directory" ON)
-endif()
+# -dll (the activity of the APK gives it -dll @yapb). They need C++20 and CMake 3.22
+option(BUILD_BOTS "Build the bots (YaPB), they are installed into dlls of the game directory" ON)
 
 if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
 	set(CMAKE_INSTALL_PREFIX "")
@@ -286,6 +282,9 @@ function(add_bots_project)
 	endif()
 
 	add_subdirectory(3rdparty/yapb)
+
+	# the name the engine looks for with -dll @yapb (libyapb_android_arm64.so in the APK, yapb_amd64.so)
+	set_target_postfix_with_name(yapb yapb)
 endfunction()
 
 if(BUILD_BOTS)

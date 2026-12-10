@@ -42,9 +42,9 @@ android {
 
     sourceSets {
         main {
-            // the extras of the game (the pictures of the menu, touch controls, userconfig.d) are the assets of the APK,
-            // the engine mounts them as the files of the game
-            assets.srcDirs += ['../../3rdparty/dod13client-extras']
+            // the extras of the game (the pictures of the menu, touch controls, userconfig.d, the graphs of the bots) are the
+            // assets of the APK, the engine mounts them as the files of the game; the configs of the bots come from the submodule
+            assets.srcDirs += ['../../3rdparty/dod13client-extras', "$buildDir/generated/bots"]
         }
     }
 
@@ -76,6 +76,14 @@ android {
         }
     }
 }
+
+// of the configs of the bots only addons/yapb, the scripts of AMX Mod X next to them have no use in the game
+tasks.register('copyBotConfigs', Copy) {
+    from '../../3rdparty/yapb/cfg/addons/yapb'
+    into "$buildDir/generated/bots/addons/yapb"
+}
+
+preBuild.dependsOn copyBotConfigs
 
 static def getBuildNum() {
     LocalDateTime now = LocalDateTime.now()
