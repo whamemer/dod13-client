@@ -37,10 +37,28 @@ extern cvar_t *cl_dmsmallmap;
 
 extern int g_iTeamNumber;
 
+// the map shows the players of both teams
+#define MAP_TEAM_ALL -1
+
+// the team of the last watched player, for the camera icon of a spectator flying freely
+static int s_iLastWatchedTeam = 1;
+
 // The team of the icons that the map shows. A spectator has no team of his own, so the original shows the icon of the
 // Allies and no players at all while he watches somebody; the fix follows the team of the watched player.
 static int GetMapTeam( void )
 {
+	if( g_iUser1 && g_iUser2 > 0 )
+	{
+		cl_entity_t *pWatched = gEngfuncs.GetEntityByIndex( g_iUser2 );
+
+		if( pWatched && pWatched->player && ( pWatched->curstate.team == 1 || pWatched->curstate.team == 2 ) )
+			s_iLastWatchedTeam = pWatched->curstate.team;
+	}
+
+	// the team of the spectators flying freely sees both teams
+	if( g_iTeamNumber == 3 && g_iUser1 == OBS_ROAMING )
+		return MAP_TEAM_ALL;
+
 #if MINIMAP_SPECTATOR_FIX
 	if( g_iUser1 && g_iUser2 > 0 )
 	{
@@ -371,7 +389,7 @@ void CHudDoDMap::DrawOverviewEntities( void )
 
 		if( ent->player )
 		{
-			if( ent->curstate.team != iMapTeam )
+			if( iMapTeam != MAP_TEAM_ALL && ent->curstate.team != iMapTeam )
 				continue;
 
 			angles = ent->curstate.angles;
@@ -491,6 +509,10 @@ void CHudDoDMap::DrawOverviewEntities( void )
 	{
 		angles.y += 180.0f;
 	}
+
+	// a spectator flying freely has the camera of the last watched team
+	if( iMapTeam == MAP_TEAM_ALL )
+		iMapTeam = s_iLastWatchedTeam;
 
 	if( gEngfuncs.IsSpectateOnly() )
 	{
