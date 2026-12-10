@@ -31,8 +31,8 @@ public class MainActivity extends Activity {
                 .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 .putExtra("gamedir", "dod")
                 .putExtra("gamelibdir", getApplicationInfo().nativeLibraryDir)
-                // the bots: the engine starts libyapb, it loads the library of the game
-                .putExtra("argv", "-dll @yapb")
+                // the arguments the engine takes without argv, and the bots: the engine starts libyapb, it loads the library of the game
+                .putExtra("argv", "-console -log -dll @yapb")
                 .putExtra("package", getPackageName()));
         finish();
     }
