@@ -70,7 +70,7 @@ jobs:
         key: steam-runtime-amd64-${{ env.STEAMRT_SNAPSHOT }}
     - name: Download steam-runtime amd64
       if: startsWith(matrix.os, 'ubuntu') && steps.cache-steam-runtime-amd64.outputs.cache-hit != 'true'
-      run: wget --no-verbose https://repo.steampowered.com/steamrt-images-scout/snapshots/${{ env.STEAMRT_SNAPSHOT }}/com.valvesoftware.SteamRuntime.Sdk-amd64-scout-sysroot.tar.gz
+      run: wget --no-verbose -O com.valvesoftware.SteamRuntime.Sdk-amd64-scout-sysroot.tar.gz "https://repo.steampowered.com/steamrt-images-scout/snapshots/${{ env.STEAMRT_SNAPSHOT }}/com.valvesoftware.SteamRuntime.Sdk-amd64,i386-scout-sysroot.tar.gz"
     - name: Install steam runtime
       if: startsWith(matrix.os, 'ubuntu')
       run: |
