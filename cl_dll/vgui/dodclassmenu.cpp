@@ -72,6 +72,7 @@ CDoDClassMenu::CDoDClassMenu( int iRemoveMe, int x, int y, int wide, int tall ) 
 	m_iActiveClass = 0;
 	m_szNumOnTeam[0] = '\0';
 	m_iLayoutHeight = ScreenHeight;
+	m_iLayoutSafe = -1;
 
 	memset( m_pMenuPages, 0, sizeof( m_pMenuPages ) );
 	memset( m_pClassPages, 0, sizeof( m_pClassPages ) );
@@ -195,14 +196,20 @@ void CDoDClassMenu::HideClassPage( void )
 void CDoDClassMenu::Layout( void )
 {
 	m_iLayoutHeight = ScreenHeight;
+	m_iLayoutSafe = DoD_MenuSafeKey();
 
-	setBounds( 0, 0, ScreenWidth, ScreenHeight );
+	int iSafeX, iSafeWide;
+
+	DoD_GetMenuSafeArea( iSafeX, iSafeWide );
+
+	// the cutout of a phone is left out
+	setBounds( iSafeX, 0, iSafeWide, ScreenHeight );
 
 	for( int i = 0; i < NUM_MENUS; i++ )
 	{
 		if( m_pMenuPages[i] )
 		{
-			m_pMenuPages[i]->setBounds( 0, 0, ScreenWidth, ScreenHeight );
+			m_pMenuPages[i]->setBounds( 0, 0, iSafeWide, ScreenHeight );
 			m_pMenuPages[i]->Layout();
 		}
 	}
@@ -231,7 +238,7 @@ void CDoDClassMenu::Initialize( void )
 // Called every time the menu is displayed and when the info of the players is updated
 void CDoDClassMenu::Update( void )
 {
-	if( m_iLayoutHeight != ScreenHeight )
+	if( m_iLayoutHeight != ScreenHeight || m_iLayoutSafe != DoD_MenuSafeKey() )
 		Layout();
 
 	if( m_iLoadedMenu != m_iMenu )

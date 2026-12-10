@@ -46,6 +46,7 @@ private:
 	ResControl_t *m_pMessage;
 
 	int m_iLayoutHeight;
+	int m_iLayoutSafe;	// DoD_MenuSafeKey of the layout
 };
 
 #endif // DODMOTD_H

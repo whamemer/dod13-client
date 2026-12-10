@@ -95,6 +95,7 @@ CDoDTeamMenu::CDoDTeamMenu( int iRemoveMe, int x, int y, int wide, int tall ) : 
 	m_bUpdatedMapName = false;
 	m_iActiveTeam = 0;
 	m_iLayoutHeight = 0;
+	m_iLayoutSafe = -1;
 	m_szNumOnTeam[0] = '\0';
 
 	// the controls of the layout: the labels, the buttons and the divider lines
@@ -166,11 +167,17 @@ CDoDButton *CDoDTeamMenu::GetButton( int iButton )
 void CDoDTeamMenu::Layout( void )
 {
 	m_iLayoutHeight = ScreenHeight;
+	m_iLayoutSafe = DoD_MenuSafeKey();
 
-	setBounds( 0, 0, ScreenWidth, ScreenHeight );
+	int iSafeX, iSafeWide;
+
+	DoD_GetMenuSafeArea( iSafeX, iSafeWide );
+
+	// the cutout of a phone is left out
+	setBounds( iSafeX, 0, iSafeWide, ScreenHeight );
 
 	// the controls of the layout: the fonts, the sizes and the texts of the labels depend on the height of the screen
-	m_pPage->setBounds( 0, 0, ScreenWidth, ScreenHeight );
+	m_pPage->setBounds( 0, 0, iSafeWide, ScreenHeight );
 	m_pPage->Layout();
 
 	// the labels that only keep a place stay hidden
@@ -221,7 +228,7 @@ void CDoDTeamMenu::SetVisibleButton( int iButton, bool bVisible )
 // Called every time the team menu is displayed
 void CDoDTeamMenu::Update( void )
 {
-	if( m_iLayoutHeight != ScreenHeight )
+	if( m_iLayoutHeight != ScreenHeight || m_iLayoutSafe != DoD_MenuSafeKey() )
 		Layout();
 
 	// the british have their own button on the place of the allies one

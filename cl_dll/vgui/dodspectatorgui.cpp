@@ -92,18 +92,23 @@ const int VIEWCOMBO_WIDE = SPECTATOR_VIEW_WIDE;
 const int BAR_TRANSPARENCY = 255 - 196;
 
 // The x of a control of the bottom bar. The layout is 640 wide and the original keeps it at the left edge of a wide screen;
-// SPECTATOR_WIDESCREEN_FIX moves the middle of each control in proportion to the width of the screen, the sizes stay
+// SPECTATOR_WIDESCREEN_FIX moves the middle of each control in proportion to the width of the screen, the sizes stay.
+// The width is the safe part of the screen, the cutout of a phone is left out
 int BarControlX( int x, int wide )
 {
+	int iSafeX, iSafeWide;
+
+	DoD_GetMenuSafeArea( iSafeX, iSafeWide );
+
 	int iX = DODMENU_SIZE( x );
 #if SPECTATOR_WIDESCREEN_FIX
 	int iWide = DODMENU_SIZE( wide );
-	float flScale = (float)ScreenWidth / (float)DODMENU_SIZE( 640 );
+	float flScale = (float)iSafeWide / (float)DODMENU_SIZE( 640 );
 
 	if( flScale > 1.0f )
 		iX = (int)( ( iX + iWide / 2 ) * flScale ) - iWide / 2;
 #endif
-	return iX;
+	return iSafeX + iX;
 }
 
 }
@@ -704,6 +709,7 @@ CDoDSpectatorGUI::CDoDSpectatorGUI( int x, int y, int wide, int tall ) : Panel( 
 	m_iTopBarX = 0;
 	m_iLayoutWide = 0;
 	m_iLayoutTall = 0;
+	m_iLayoutSafe = -1;
 
 	// the frame is transparent, the bars are drawn by the panels under the controls (they are created first)
 	setPaintBackgroundEnabled( false );
@@ -861,6 +867,14 @@ void CDoDSpectatorGUI::Layout( void )
 
 	m_iLayoutWide = ScreenWidth;
 	m_iLayoutTall = ScreenHeight;
+	m_iLayoutSafe = DoD_MenuSafeKey();
+
+	// the bars go over the whole width, the texts and the controls stay out of the cutout of a phone
+	int iSafeX, iSafeWide;
+
+	DoD_GetMenuSafeArea( iSafeX, iSafeWide );
+
+	int iSafeRight = iSafeX + iSafeWide;
 
 	setBounds( 0, 0, ScreenWidth, ScreenHeight );
 
@@ -868,14 +882,14 @@ void CDoDSpectatorGUI::Layout( void )
 	m_pBottomBarBlank->setBounds( 0, iBarY, ScreenWidth, iBar );
 	m_pBottomBar->setBounds( 0, iBarY, ScreenWidth, iBar );
 
-	PlaceLabel( m_pAlliesScoreCaption, ScreenWidth - DODMENU_SIZE( SCORE_CAPTION_RIGHT ), DODMENU_SIZE( ALLIES_Y ), DODMENU_SIZE( SCORE_CAPTION_WIDE ), DODMENU_SIZE( SCORE_TALL ), true );
-	PlaceLabel( m_pAlliesScoreLabel, ScreenWidth - DODMENU_SIZE( SCORE_VALUE_RIGHT ), DODMENU_SIZE( ALLIES_Y ), DODMENU_SIZE( SCORE_VALUE_WIDE ), DODMENU_SIZE( SCORE_TALL ), true );
-	PlaceLabel( m_pAxisScoreCaption, ScreenWidth - DODMENU_SIZE( SCORE_CAPTION_RIGHT ), DODMENU_SIZE( AXIS_Y ), DODMENU_SIZE( SCORE_CAPTION_WIDE ), DODMENU_SIZE( SCORE_TALL ), true );
-	PlaceLabel( m_pAxisScoreLabel, ScreenWidth - DODMENU_SIZE( SCORE_VALUE_RIGHT ), DODMENU_SIZE( AXIS_Y ), DODMENU_SIZE( SCORE_VALUE_WIDE ), DODMENU_SIZE( SCORE_TALL ), true );
-	PlaceLabel( m_pReinforcementsLabel, DODMENU_SIZE( REINFORCEMENTS_X ), DODMENU_SIZE( REINFORCEMENTS_Y ), DODMENU_SIZE( REINFORCEMENTS_WIDE ), DODMENU_SIZE( REINFORCEMENTS_TALL ), false );
-	PlaceLabel( m_pTimerLabel, ScreenWidth - DODMENU_SIZE( TIMER_RIGHT ), DODMENU_SIZE( TIMER_Y ), DODMENU_SIZE( TIMER_WIDE ), DODMENU_SIZE( SCORE_TALL ), true );
-	PlaceLabel( m_pExtraInfo, ScreenWidth - DODMENU_SIZE( EXTRAINFO_RIGHT ), DODMENU_SIZE( EXTRAINFO_Y ), DODMENU_SIZE( EXTRAINFO_WIDE ), DODMENU_SIZE( SCORE_TALL ), true );
-	PlaceLabel( m_pPlayerLabel, ScreenWidth / 2 - DODMENU_SIZE( PLAYERLABEL_CENTER ), DODMENU_SIZE( PLAYERLABEL_Y ), DODMENU_SIZE( PLAYERLABEL_WIDE ), DODMENU_SIZE( PLAYERLABEL_TALL ), true );
+	PlaceLabel( m_pAlliesScoreCaption, iSafeRight - DODMENU_SIZE( SCORE_CAPTION_RIGHT ), DODMENU_SIZE( ALLIES_Y ), DODMENU_SIZE( SCORE_CAPTION_WIDE ), DODMENU_SIZE( SCORE_TALL ), true );
+	PlaceLabel( m_pAlliesScoreLabel, iSafeRight - DODMENU_SIZE( SCORE_VALUE_RIGHT ), DODMENU_SIZE( ALLIES_Y ), DODMENU_SIZE( SCORE_VALUE_WIDE ), DODMENU_SIZE( SCORE_TALL ), true );
+	PlaceLabel( m_pAxisScoreCaption, iSafeRight - DODMENU_SIZE( SCORE_CAPTION_RIGHT ), DODMENU_SIZE( AXIS_Y ), DODMENU_SIZE( SCORE_CAPTION_WIDE ), DODMENU_SIZE( SCORE_TALL ), true );
+	PlaceLabel( m_pAxisScoreLabel, iSafeRight - DODMENU_SIZE( SCORE_VALUE_RIGHT ), DODMENU_SIZE( AXIS_Y ), DODMENU_SIZE( SCORE_VALUE_WIDE ), DODMENU_SIZE( SCORE_TALL ), true );
+	PlaceLabel( m_pReinforcementsLabel, iSafeX + DODMENU_SIZE( REINFORCEMENTS_X ), DODMENU_SIZE( REINFORCEMENTS_Y ), DODMENU_SIZE( REINFORCEMENTS_WIDE ), DODMENU_SIZE( REINFORCEMENTS_TALL ), false );
+	PlaceLabel( m_pTimerLabel, iSafeRight - DODMENU_SIZE( TIMER_RIGHT ), DODMENU_SIZE( TIMER_Y ), DODMENU_SIZE( TIMER_WIDE ), DODMENU_SIZE( SCORE_TALL ), true );
+	PlaceLabel( m_pExtraInfo, iSafeRight - DODMENU_SIZE( EXTRAINFO_RIGHT ), DODMENU_SIZE( EXTRAINFO_Y ), DODMENU_SIZE( EXTRAINFO_WIDE ), DODMENU_SIZE( SCORE_TALL ), true );
+	PlaceLabel( m_pPlayerLabel, iSafeX + iSafeWide / 2 - DODMENU_SIZE( PLAYERLABEL_CENTER ), DODMENU_SIZE( PLAYERLABEL_Y ), DODMENU_SIZE( PLAYERLABEL_WIDE ), DODMENU_SIZE( PLAYERLABEL_TALL ), true );
 
 	m_pConfigSettings->setBounds( BarControlX( SETTINGS_X, SETTINGS_WIDE ), DODMENU_SIZE( CONTROL_Y ), DODMENU_SIZE( SETTINGS_WIDE ), DODMENU_SIZE( CONTROL_TALL ) );
 	m_pLeftButton->setBounds( BarControlX( PLAYERPREV_X, ARROW_WIDE ), DODMENU_SIZE( CONTROL_Y ), DODMENU_SIZE( ARROW_WIDE ), DODMENU_SIZE( CONTROL_TALL ) );
@@ -887,7 +901,7 @@ void CDoDSpectatorGUI::Layout( void )
 // OnThink of the original: the layout is made again when the size of the screen changes
 void CDoDSpectatorGUI::CheckLayout( void )
 {
-	if( m_iLayoutWide != ScreenWidth || m_iLayoutTall != ScreenHeight )
+	if( m_iLayoutWide != ScreenWidth || m_iLayoutTall != ScreenHeight || m_iLayoutSafe != DoD_MenuSafeKey() )
 		Layout();
 }
 

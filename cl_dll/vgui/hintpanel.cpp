@@ -33,6 +33,7 @@ CHintPanel::CHintPanel( int x, int y, int wide, int tall ) : Panel( x, y, wide, 
 {
 	m_fShowTime = -1.0f;
 	m_iLayoutHeight = ScreenHeight;
+	m_iLayoutSafe = -1;
 
 	setVisible( false );
 
@@ -56,9 +57,15 @@ CHintPanel::CHintPanel( int x, int y, int wide, int tall ) : Panel( x, y, wide, 
 void CHintPanel::Layout( void )
 {
 	m_iLayoutHeight = ScreenHeight;
+	m_iLayoutSafe = DoD_MenuSafeKey();
 
+	int iSafeX, iSafeWide;
+
+	DoD_GetMenuSafeArea( iSafeX, iSafeWide );
+
+	// the box at the left edge is moved from the cutout of a phone
 	if( m_pFrame )
-		setBounds( DODMENU_SIZE( m_pFrame->x ), DODMENU_SIZE( m_pFrame->y ), DODMENU_SIZE( m_pFrame->wide ), DODMENU_SIZE( m_pFrame->tall ) );
+		setBounds( iSafeX + DODMENU_SIZE( m_pFrame->x ), DODMENU_SIZE( m_pFrame->y ), DODMENU_SIZE( m_pFrame->wide ), DODMENU_SIZE( m_pFrame->tall ) );
 
 	int wide, tall;
 
@@ -103,7 +110,7 @@ void CHintPanel::ShowHintMessage( int team, const char *pszText )
 
 	DoD_ConvertText( pszLocalized, szText, sizeof( szText ) );
 
-	if( m_iLayoutHeight != ScreenHeight )
+	if( m_iLayoutHeight != ScreenHeight || m_iLayoutSafe != DoD_MenuSafeKey() )
 		Layout();
 
 	SetVisibleImagePanel( "britimage", false );

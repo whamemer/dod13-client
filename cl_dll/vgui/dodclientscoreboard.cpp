@@ -424,7 +424,12 @@ void ScorePanel::Layout( void )
 	if( m_iScroll < 0 )
 		m_iScroll = 0;
 
-	setBounds( ( ScreenWidth - iWide ) / 2, ( ScreenHeight - iTall ) / 2, iWide, iTall );
+	// in the middle of the safe part of the screen, the cutout of a phone is left out
+	int iSafeX, iSafeWide;
+
+	DoD_GetMenuSafeArea( iSafeX, iSafeWide );
+
+	setBounds( iSafeX + ( iSafeWide - iWide ) / 2, ( ScreenHeight - iTall ) / 2, iWide, iTall );
 }
 
 void ScorePanel::ScrollByWheel( int iDelta )

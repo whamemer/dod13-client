@@ -40,6 +40,13 @@ enum
 // The fonts depend on the height of the screen, they are made again when it changes
 vgui::Font *DoD_GetMenuFont( int iFont );
 
+// The part of the width of the screen the menus use: the cutout of a phone at the left or the right edge (the safe area of
+// the HUD, hud_safearea.cpp) is left out. The top and the bottom stay, the layouts are scaled with the height
+void DoD_GetMenuSafeArea( int &x, int &wide );
+
+// The safe area as one number, a menu lays itself out again when it changes (the phone is turned)
+int DoD_MenuSafeKey( void );
+
 // The index of a font by the name in the scheme, ClassMenuDefault when the name is unknown
 int DoD_FindMenuFont( const char *pszSchemeName );
 

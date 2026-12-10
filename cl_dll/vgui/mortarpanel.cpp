@@ -40,6 +40,7 @@ CMortarPanel::CMortarPanel( int x, int y, int wide, int tall ) : Panel( x, y, wi
 	m_fAimVelocity = 0.0;
 	m_iNumPasses = 0;
 	m_iLayoutHeight = ScreenHeight;
+	m_iLayoutSafe = -1;
 	m_szLabel[0] = '\0';
 
 	setVisible( false );
@@ -72,9 +73,15 @@ CMortarPanel::CMortarPanel( int x, int y, int wide, int tall ) : Panel( x, y, wi
 void CMortarPanel::Layout( void )
 {
 	m_iLayoutHeight = ScreenHeight;
+	m_iLayoutSafe = DoD_MenuSafeKey();
 
+	int iSafeX, iSafeWide;
+
+	DoD_GetMenuSafeArea( iSafeX, iSafeWide );
+
+	// the box at the left edge is moved from the cutout of a phone
 	if( m_pFrame )
-		setBounds( DODMENU_SIZE( m_pFrame->x ), DODMENU_SIZE( m_pFrame->y ), DODMENU_SIZE( m_pFrame->wide ), DODMENU_SIZE( m_pFrame->tall ) );
+		setBounds( iSafeX + DODMENU_SIZE( m_pFrame->x ), DODMENU_SIZE( m_pFrame->y ), DODMENU_SIZE( m_pFrame->wide ), DODMENU_SIZE( m_pFrame->tall ) );
 
 	int wide, tall;
 
@@ -94,7 +101,7 @@ void CMortarPanel::SetLabelText( const char *pszText )
 
 void CMortarPanel::ShowMortarPanel( void )
 {
-	if( m_iLayoutHeight != ScreenHeight )
+	if( m_iLayoutHeight != ScreenHeight || m_iLayoutSafe != DoD_MenuSafeKey() )
 		Layout();
 
 	setVisible( true );

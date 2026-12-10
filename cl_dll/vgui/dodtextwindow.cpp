@@ -48,6 +48,7 @@ CDoDTextWindow::CDoDTextWindow( int iRemoveMe, int x, int y, int wide, int tall 
 {
 	m_bSpectatorHelp = false;
 	m_iLayoutHeight = ScreenHeight;
+	m_iLayoutSafe = -1;
 
 	m_pPage = new CDoDResPage( 0, 0, ScreenWidth, ScreenHeight );
 	m_pPage->setParent( this );
@@ -87,8 +88,14 @@ CDoDTextWindow::CDoDTextWindow( int iRemoveMe, int x, int y, int wide, int tall 
 void CDoDTextWindow::Layout( void )
 {
 	m_iLayoutHeight = ScreenHeight;
+	m_iLayoutSafe = DoD_MenuSafeKey();
 
-	setBounds( 0, 0, ScreenWidth, ScreenHeight );
+	int iSafeX, iSafeWide;
+
+	DoD_GetMenuSafeArea( iSafeX, iSafeWide );
+
+	// the cutout of a phone is left out
+	setBounds( iSafeX, 0, iSafeWide, ScreenHeight );
 
 	// the text starts 3.2 units from the border of the box (8 pixels at the screenshot of 1920x1200)
 	if( m_pMessage && m_pMessage->pPanel )
@@ -101,7 +108,7 @@ void CDoDTextWindow::Layout( void )
 		pText->SetRichLineTall( DODMENU_SIZE( 12 ) );
 	}
 
-	m_pPage->setBounds( 0, 0, ScreenWidth, ScreenHeight );
+	m_pPage->setBounds( 0, 0, iSafeWide, ScreenHeight );
 	m_pPage->Layout();
 
 	ApplyMessage();
@@ -125,7 +132,7 @@ void CDoDTextWindow::ApplyMessage( void )
 
 void CDoDTextWindow::Open( void )
 {
-	if( m_iLayoutHeight != ScreenHeight )
+	if( m_iLayoutHeight != ScreenHeight || m_iLayoutSafe != DoD_MenuSafeKey() )
 		Layout();
 
 	CMenuPanel::Open();
@@ -168,7 +175,7 @@ void CDoDTextWindow::Activate( const char *pszMessage )
 	m_Message = pszMessage;
 	m_Message.Replace( '\r', '\n' );
 
-	if( m_iLayoutHeight != ScreenHeight )
+	if( m_iLayoutHeight != ScreenHeight || m_iLayoutSafe != DoD_MenuSafeKey() )
 		Layout();
 	else
 		ApplyMessage();

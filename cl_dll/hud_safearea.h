@@ -34,6 +34,9 @@ int HUD_SafeAnchor( int anchor );
 // how far the anchor moves a drawing: to the right and down
 void HUD_SafeAreaOffset( int anchor, int &dx, int &dy );
 
+// the insets of the edges, for the menus that are not drawn by the HUD
+void HUD_SafeAreaInsets( int &left, int &top, int &right, int &bottom );
+
 // the scope of an anchor
 class CSafeAnchor
 {

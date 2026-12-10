@@ -85,6 +85,7 @@ private:
 
 	// the height of the screen the layout was made for
 	int m_iLayoutHeight;
+	int m_iLayoutSafe;	// DoD_MenuSafeKey of the layout
 };
 
 #endif // DODTEAMMENU_H

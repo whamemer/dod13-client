@@ -61,6 +61,7 @@ private:
 
 	float m_fShowTime;
 	int m_iLayoutHeight;
+	int m_iLayoutSafe;	// DoD_MenuSafeKey of the layout
 };
 
 #endif // HINTPANEL_H

@@ -70,6 +70,7 @@ private:
 	int m_iNumPasses;
 
 	int m_iLayoutHeight;
+	int m_iLayoutSafe;	// DoD_MenuSafeKey of the layout
 };
 
 #endif // MORTARPANEL_H

@@ -32,6 +32,7 @@
 CDoDMOTD::CDoDMOTD( int iRemoveMe, int x, int y, int wide, int tall ) : CDoDMenuPanel( iRemoveMe, x, y, wide, tall )
 {
 	m_iLayoutHeight = ScreenHeight;
+	m_iLayoutSafe = -1;
 
 	m_pPage = new CDoDResPage( 0, 0, ScreenWidth, ScreenHeight );
 	m_pPage->setParent( this );
@@ -53,16 +54,22 @@ CDoDMOTD::CDoDMOTD( int iRemoveMe, int x, int y, int wide, int tall ) : CDoDMenu
 void CDoDMOTD::Layout( void )
 {
 	m_iLayoutHeight = ScreenHeight;
+	m_iLayoutSafe = DoD_MenuSafeKey();
 
-	setBounds( 0, 0, ScreenWidth, ScreenHeight );
+	int iSafeX, iSafeWide;
 
-	m_pPage->setBounds( 0, 0, ScreenWidth, ScreenHeight );
+	DoD_GetMenuSafeArea( iSafeX, iSafeWide );
+
+	// the cutout of a phone is left out
+	setBounds( iSafeX, 0, iSafeWide, ScreenHeight );
+
+	m_pPage->setBounds( 0, 0, iSafeWide, ScreenHeight );
 	m_pPage->Layout();
 }
 
 void CDoDMOTD::Open( void )
 {
-	if( m_iLayoutHeight != ScreenHeight )
+	if( m_iLayoutHeight != ScreenHeight || m_iLayoutSafe != DoD_MenuSafeKey() )
 		Layout();
 
 	CMenuPanel::Open();
@@ -114,7 +121,7 @@ void CDoDMOTD::Activate( const char *pszTitle, const char *pszMessage )
 {
 	CUtlString page;
 
-	if( m_iLayoutHeight != ScreenHeight )
+	if( m_iLayoutHeight != ScreenHeight || m_iLayoutSafe != DoD_MenuSafeKey() )
 		Layout();
 
 	if( m_pServerName )

@@ -10,6 +10,7 @@
 #include "hud.h"
 #include "cl_util.h"
 #include "dod_localize.h"
+#include "hud_safearea.h"
 
 #include "vgui/dodmenu.h"
 
@@ -61,6 +62,25 @@ vgui::Font *DoD_GetMenuFont( int iFont )
 	}
 
 	return s_pFonts[iFont];
+}
+
+void DoD_GetMenuSafeArea( int &x, int &wide )
+{
+	int iLeft, iTop, iRight, iBottom;
+
+	HUD_SafeAreaInsets( iLeft, iTop, iRight, iBottom );
+
+	x = iLeft;
+	wide = ScreenWidth - iLeft - iRight;
+}
+
+int DoD_MenuSafeKey( void )
+{
+	int x, wide;
+
+	DoD_GetMenuSafeArea( x, wide );
+
+	return ( x << 16 ) | ( wide & 0xFFFF );
 }
 
 int DoD_FindMenuFont( const char *pszSchemeName )

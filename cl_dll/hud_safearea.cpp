@@ -61,6 +61,14 @@ void HUD_SafeAreaOffset( int anchor, int &dx, int &dy )
 		dy = -s_iInset[3];
 }
 
+void HUD_SafeAreaInsets( int &left, int &top, int &right, int &bottom )
+{
+	left = s_iInset[0];
+	top = s_iInset[1];
+	right = s_iInset[2];
+	bottom = s_iInset[3];
+}
+
 static void CurrentOffset( int &dx, int &dy )
 {
 	HUD_SafeAreaOffset( s_iAnchor, dx, dy );

@@ -43,6 +43,7 @@ private:
 
 	CUtlString m_Message;
 	int m_iLayoutHeight;
+	int m_iLayoutSafe;	// DoD_MenuSafeKey of the layout
 	bool m_bSpectatorHelp;
 };
 

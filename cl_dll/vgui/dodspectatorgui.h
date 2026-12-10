@@ -243,6 +243,7 @@ private:
 	// the size of the screen that the layout is made for, the position of the top bar (it moves with the inset window)
 	int m_iLayoutWide;
 	int m_iLayoutTall;
+	int m_iLayoutSafe;	// DoD_MenuSafeKey of the layout
 	int m_iTopBarX;
 };
 
