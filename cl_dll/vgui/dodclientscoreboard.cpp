@@ -531,11 +531,20 @@ void ScorePanel::paint( void )
 				DoD_GetLocalized( "#PlayerClass", sz, sizeof( sz ) );
 				DrawText( pHeaderFont, xClass, ySmall, iHeight, sz, false, DODCOLOR_BRIGHT );
 
-				DoD_GetLocalized( "#PlayerStatus", sz, sizeof( sz ) );
-				DrawText( pHeaderFont, xStatus, ySmall, iHeight, sz, false, DODCOLOR_BRIGHT );
+				// "Status" ends where "ObjScore" begins, the rounded glyphs made them overlap by a letter
+				char szScore[16];
+				int iStatusWide, iScoreWide, iTextTall;
 
-				DoD_GetLocalized( "#PlayerScore", sz, sizeof( sz ) );
-				DrawText( pHeaderFont, xScore, ySmall, iHeight, sz, true, DODCOLOR_BRIGHT );
+				DoD_GetLocalized( "#PlayerStatus", sz, sizeof( sz ) );
+				DoD_GetLocalized( "#PlayerScore", szScore, sizeof( szScore ) );
+				pHeaderFont->getTextSize( sz, iStatusWide, iTextTall );
+				pHeaderFont->getTextSize( szScore, iScoreWide, iTextTall );
+
+				if( xStatus + iStatusWide > xScore - iScoreWide )
+					xStatus = xScore - iScoreWide - iStatusWide;
+
+				DrawText( pHeaderFont, xStatus, ySmall, iHeight, sz, false, DODCOLOR_BRIGHT );
+				DrawText( pHeaderFont, xScore, ySmall, iHeight, szScore, true, DODCOLOR_BRIGHT );
 
 				DoD_GetLocalized( "#PlayerFrags", sz, sizeof( sz ) );
 				DrawText( pHeaderFont, xFrags, ySmall, iHeight, sz, true, DODCOLOR_BRIGHT );
