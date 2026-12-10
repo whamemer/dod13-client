@@ -196,19 +196,12 @@ jobs:
 
   macos:
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     # Nobody has run this build on a Mac: the first runs of the CI are its test. A failure of it does not fail the whole run and does
     # not stop the release, the release takes the archives that were built.
     continue-on-error: true
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # macos-latest is a machine with Apple Silicon: arm64 is the native build, x86_64 is made for the engine that runs on Intel
-          - name: macos_arm64
-            flags: ''
-          - name: macos_x64
-            flags: -DCMAKE_OSX_ARCHITECTURES=x86_64
+    # macos-latest is a machine with Apple Silicon: arm64 is the native build, x86_64 is made for the engine that runs on Intel. Both
+    # are built on one machine, the machines of macOS are often short; a failed arm64 does not stop x86_64
     steps:
     - name: Checkout
       uses: actions/checkout@v4
@@ -217,35 +210,65 @@ jobs:
         # the tags: the commit cvar of the client is the release and the commit (git describe), it is printed at the start
         fetch-depth: 0
 
-    - name: Build
-      run: |
-        cmake -DCMAKE_BUILD_TYPE=Release -B build -S . -DCMAKE_INSTALL_PREFIX="$PWD/dist" ${{ matrix.flags }}
-        cmake --build build --target all --parallel 4
-        cmake --build build --target install
-
     - name: Extract branch name
       shell: bash
       run: echo "branch=$(echo ${GITHUB_REF_NAME} | tr '/' '_')" >> $GITHUB_OUTPUT
       id: extract_branch
-    - name: Extract gamedir
-      shell: bash
-      run: echo "gamedir=$(grep build/CMakeCache.txt -Ee 'GAMEDIR:STRING=[a-z]+' | cut -d '=' -f 2)" >> $GITHUB_OUTPUT
-      id: extract_gamedir
+
+    - name: Build arm64
+      id: build_arm64
+      run: |
+        cmake -DCMAKE_BUILD_TYPE=Release -B build_arm64 -S . -DCMAKE_INSTALL_PREFIX="$PWD/dist_arm64"
+        cmake --build build_arm64 --target all --parallel 4
+        cmake --build build_arm64 --target install
     # strip changes the libraries after the linker has signed them, and Apple Silicon does not load a library with a broken signature
-    - name: Sign the libraries and list the result
+    - name: Sign the libraries of arm64 and list the result
+      id: sign_arm64
+      if: ${{ !cancelled() && steps.build_arm64.outcome == 'success' }}
       shell: bash
       run: |
-        cd "dist/${{ steps.extract_gamedir.outputs.gamedir }}"
+        gamedir=$(grep build_arm64/CMakeCache.txt -Ee 'GAMEDIR:STRING=[a-z]+' | cut -d '=' -f 2)
+        echo "gamedir=$gamedir" >> $GITHUB_OUTPUT
+        cd "dist_arm64/$gamedir"
         codesign --force --sign - cl_dlls/*.dylib dlls/*.dylib
         find . -type f | sort
         file cl_dlls/*.dylib dlls/*.dylib
         test -f extras.pk3
         ls cl_dlls/client_*.dylib cl_dlls/menu_*.dylib dlls/dod*.dylib dlls/yapb_*.dylib
-    - name: Upload macos artifact
+    - name: Upload macos arm64 artifact
+      if: ${{ !cancelled() && steps.sign_arm64.outcome == 'success' }}
       uses: actions/upload-artifact@v4
       with:
-        name: dod13-client-${{ steps.extract_branch.outputs.branch }}-${{ matrix.name }}
-        path: dist/${{ steps.extract_gamedir.outputs.gamedir }}
+        name: dod13-client-${{ steps.extract_branch.outputs.branch }}-macos_arm64
+        path: dist_arm64/${{ steps.sign_arm64.outputs.gamedir }}
+        if-no-files-found: error
+
+    - name: Build x64
+      id: build_x64
+      if: ${{ !cancelled() }}
+      run: |
+        cmake -DCMAKE_BUILD_TYPE=Release -B build_x64 -S . -DCMAKE_INSTALL_PREFIX="$PWD/dist_x64" -DCMAKE_OSX_ARCHITECTURES=x86_64
+        cmake --build build_x64 --target all --parallel 4
+        cmake --build build_x64 --target install
+    - name: Sign the libraries of x64 and list the result
+      id: sign_x64
+      if: ${{ !cancelled() && steps.build_x64.outcome == 'success' }}
+      shell: bash
+      run: |
+        gamedir=$(grep build_x64/CMakeCache.txt -Ee 'GAMEDIR:STRING=[a-z]+' | cut -d '=' -f 2)
+        echo "gamedir=$gamedir" >> $GITHUB_OUTPUT
+        cd "dist_x64/$gamedir"
+        codesign --force --sign - cl_dlls/*.dylib dlls/*.dylib
+        find . -type f | sort
+        file cl_dlls/*.dylib dlls/*.dylib
+        test -f extras.pk3
+        ls cl_dlls/client_*.dylib cl_dlls/menu_*.dylib dlls/dod*.dylib dlls/yapb_*.dylib
+    - name: Upload macos x64 artifact
+      if: ${{ !cancelled() && steps.sign_x64.outcome == 'success' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: dod13-client-${{ steps.extract_branch.outputs.branch }}-macos_x64
+        path: dist_x64/${{ steps.sign_x64.outputs.gamedir }}
         if-no-files-found: error
 
   release:
