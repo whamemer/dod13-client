@@ -668,6 +668,20 @@ void CHudSpectator::FindPlayer( const char *name )
 	if( !gEngfuncs.IsSpectateOnly() )
 	{
 		char cmdstring[128];
+#if SPECTATOR_FOLLOW_FIX
+		// the server has no "follow", it takes "spectateperson" with the index
+		for( int i = 1; i < MAX_PLAYERS; i++ )
+		{
+			gEngfuncs.pfnGetPlayerInfo( i, &g_PlayerInfoList[i] );
+
+			if( g_PlayerInfoList[i].name && !stricmp( g_PlayerInfoList[i].name, name ) )
+			{
+				snprintf( cmdstring, sizeof( cmdstring ), "spectateperson %i", i );
+				gEngfuncs.pfnServerCmd( cmdstring );
+				return;
+			}
+		}
+#endif
 		// forward command to server
 		snprintf( cmdstring, 127, "follow \"%s\"", name );
 		cmdstring[127] = 0;
