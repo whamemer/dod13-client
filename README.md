@@ -30,8 +30,9 @@ is built with the client and comes in the same archives.
 ## Download
 Builds are published on the [Releases](https://github.com/whamemer/dod13-client/releases) page: `windows` (32-bit), `windows_x64`,
 `linux` (32-bit), `linux_x64` and, if their build passed, `macos_arm64` and `macos_x64`, each archive holds the `dod` folder that goes next to the engine, with the client (`dod/cl_dlls/client.dll`, or
-`client.so`), the main menu (`dod/cl_dlls/menu.dll`, or `menu.so`), the server (`dod/dlls/dod.dll`, or `dod.so`) and the extras
-(`dod/extras.pk3`).
+`client.so`), the main menu (`dod/cl_dlls/menu.dll`, or `menu.so`), the server (`dod/dlls/dod.dll`, or `dod.so`), the bots
+(`dod/dlls/yapb.dll`, or `yapb.so`, see [Bots](#bots)) and the extras (`dod/extras.pk3`, with the configs and the graphs of the
+bots).
 
 ## Installation
 1. Get the [latest developer build of Xash3D FWGS](https://github.com/FWGS/xash3d-fwgs/releases/tag/continuous) and unpack it.
@@ -44,6 +45,20 @@ Builds are published on the [Releases](https://github.com/whamemer/dod13-client/
 
 On **Android** install the APK next to the Xash3D FWGS app: it declares itself as a mod of that app (`su.xash.engine.MOD`). The
 client, the menu and the extras are inside the APK, the game files of the original game (`valve`, `dod`) are not.
+
+### Bots
+The bots are [YaPB for Day of Defeat](https://github.com/whamemer/yapb), a server library that loads the library of the game
+(`dod/dlls/dod.dll`). The engine starts them instead of the game when it is given `-dll`:
+* Windows 32-bit: `xash3d.exe -game dod -dll dlls/yapb.dll`;
+* Linux: `./xash3d -game dod -dll dlls/yapb.so`;
+* 64-bit Windows and Linux, macOS: `-dll @yapb` (the engine adds the name of the platform, `yapb_amd64.dll`,
+  `yapb_arm64.dylib`); the bots load the server of the archive for the same platform.
+
+Without `-dll` the game runs as before, without the bots. A server started this way gets 14 bots (`yb_quota 14`, seven a side) of
+the difficulty 2 (`yb_difficulty`, `0` .. `4`); `yb menu` opens the menu of the bots. The configs of the bots
+(`addons/yapb/conf`) and their graphs for the maps of the game (`addons/yapb/data/graph`) are in `extras.pk3`, a file with the
+same path in `dod/` takes their place. What the bots do in Day of Defeat is described in
+[docs.md](https://github.com/whamemer/yapb/blob/dod/docs.md) of YaPB. There are no bots on Android yet.
 
 ### Notes
 * **The view does not tilt when strafing.** The tilt comes from the server cvar `sv_rollangle`. The default of GoldSrc is `2`, the
@@ -81,9 +96,11 @@ client is installed. Every fix of a bug of the original game has its own macro (
 `3rdparty/ReGameDLL_DOD`.
 
 CMake also builds the main menu (`menu.dll`, option `BUILD_MAINUI`, `-DBUILD_MAINUI=OFF` turns it off), the server from the
-submodule `3rdparty/ReGameDLL_DOD` (`dod.dll` in `dod/dlls`, option `BUILD_SERVER`, `-DBUILD_SERVER=OFF` turns it off) and packs
-`3rdparty/dod13client-extras` into `extras.pk3`; all of them end up in the game directory with the client. waf builds the client
-and `extras.pk3` only.
+submodule `3rdparty/ReGameDLL_DOD` (`dod.dll` in `dod/dlls`, option `BUILD_SERVER`, `-DBUILD_SERVER=OFF` turns it off), the bots
+from the submodule `3rdparty/yapb` (`yapb.dll` in `dod/dlls`, option `BUILD_BOTS`, off on Android) and packs
+`3rdparty/dod13client-extras` with the configs of the bots (`3rdparty/yapb/cfg/addons/yapb`) into `extras.pk3`; all of them end
+up in the game directory with the client. The bots need a C++20 compiler and CMake 3.22. waf builds the client and `extras.pk3`
+only.
 
 ### waf
 ```
@@ -103,7 +120,8 @@ cmake --install build --config Release --prefix dist
 ```
 Windows x64 (`-A x64 -D64BIT=ON`), Linux and macOS (`cmake -S . -B build`) use the same commands; on Apple Silicon
 `-DCMAKE_OSX_ARCHITECTURES=x86_64` makes the Intel build. For Linux the CI builds in the
-[Steam Runtime](https://github.com/ValveSoftware/steam-runtime) i386 environment, see
+[Steam Runtime](https://github.com/ValveSoftware/steam-runtime) i386 and amd64 environments with `-DBUILD_BOTS=OFF` (their
+compiler is too old for the bots) and builds the bots out of them, 32-bit and 64-bit, from `3rdparty/yapb` alone, see
 [.github/workflows/build.yml](.github/workflows/build.yml).
 
 ### Android
@@ -119,6 +137,7 @@ debug one is what the CI publishes. The APK is checked on a phone.
 ## Credits
 * [FWGS](https://github.com/FWGS) for the engine, [Xash3D FWGS](https://github.com/FWGS/xash3d-fwgs), and for the SDK this code
   is based on, [hlsdk-portable](https://github.com/FWGS/hlsdk-portable).
+* [YaPB Team](https://github.com/yapb/yapb) for the bots the ones of Day of Defeat are made from.
 * **Valve** for Day of Defeat.
 
 ## License
@@ -162,8 +181,8 @@ Day of Defeat из Steam-версии игры. Он заменяет `client.dl
 ## Загрузка
 Сборки публикуются на странице [Releases](https://github.com/whamemer/dod13-client/releases): `windows` (32 бита), `windows_x64`,
 `linux` (32 бита), `linux_x64` и, если их сборка прошла, `macos_arm64` и `macos_x64`. В каждом архиве лежит папка `dod`, которая кладётся рядом с движком, с клиентом (`dod/cl_dlls/client.dll` или
-`client.so`), главным меню (`dod/cl_dlls/menu.dll` или `menu.so`), сервером (`dod/dlls/dod.dll` или `dod.so`) и extras
-(`dod/extras.pk3`).
+`client.so`), главным меню (`dod/cl_dlls/menu.dll` или `menu.so`), сервером (`dod/dlls/dod.dll` или `dod.so`), ботами
+(`dod/dlls/yapb.dll` или `yapb.so`, см. [Боты](#боты)) и extras (`dod/extras.pk3`, с конфигами и графами ботов).
 
 ## Установка
 1. Скачайте [последнюю developer-сборку Xash3D FWGS](https://github.com/FWGS/xash3d-fwgs/releases/tag/continuous) и распакуйте её.
@@ -176,6 +195,19 @@ Day of Defeat из Steam-версии игры. Он заменяет `client.dl
 
 На **Android** установите APK рядом с приложением Xash3D FWGS: он объявляет себя модом этого приложения (`su.xash.engine.MOD`).
 Клиент, меню и extras находятся внутри APK, файлов оригинальной игры (`valve`, `dod`) в нём нет.
+
+### Боты
+Боты — это [YaPB для Day of Defeat](https://github.com/whamemer/yapb), серверная библиотека, которая загружает библиотеку игры
+(`dod/dlls/dod.dll`). Движок запускает их вместо игры, если ему передан `-dll`:
+* Windows 32 бита: `xash3d.exe -game dod -dll dlls/yapb.dll`;
+* Linux: `./xash3d -game dod -dll dlls/yapb.so`;
+* 64-битные Windows и Linux, macOS: `-dll @yapb` (движок добавляет имя платформы, `yapb_amd64.dll`, `yapb_arm64.dylib`); боты
+  загружают сервер из архива для той же платформы.
+
+Без `-dll` игра работает как раньше, без ботов. На сервере, запущенном так, 14 ботов (`yb_quota 14`, по семь на сторону)
+сложности 2 (`yb_difficulty`, от `0` до `4`); `yb menu` открывает меню ботов. Конфиги ботов (`addons/yapb/conf`) и их графы для
+карт игры (`addons/yapb/data/graph`) лежат в `extras.pk3`, файл с тем же путём в `dod/` заменяет их. Что боты делают в Day of
+Defeat, описано в [docs.md](https://github.com/whamemer/yapb/blob/dod/docs.md#russian) YaPB. На Android ботов пока нет.
 
 ### Примечания
 * **Вид не наклоняется при стрейфе.** Наклон задаёт серверная переменная `sv_rollangle`. Умолчание GoldSrc равно `2`,
@@ -213,9 +245,10 @@ git clone https://github.com/whamemer/dod13-client --recursive
 `3rdparty/ReGameDLL_DOD`.
 
 CMake также собирает главное меню (`menu.dll`, параметр `BUILD_MAINUI`, `-DBUILD_MAINUI=OFF` отключает его), сервер из подмодуля
-`3rdparty/ReGameDLL_DOD` (`dod.dll` в `dod/dlls`, параметр `BUILD_SERVER`, `-DBUILD_SERVER=OFF` отключает его) и упаковывает
-`3rdparty/dod13client-extras` в `extras.pk3`; всё это попадает в каталог игры вместе с клиентом. waf собирает только клиент и
-`extras.pk3`.
+`3rdparty/ReGameDLL_DOD` (`dod.dll` в `dod/dlls`, параметр `BUILD_SERVER`, `-DBUILD_SERVER=OFF` отключает его), ботов из подмодуля
+`3rdparty/yapb` (`yapb.dll` в `dod/dlls`, параметр `BUILD_BOTS`, на Android выключен) и упаковывает `3rdparty/dod13client-extras`
+вместе с конфигами ботов (`3rdparty/yapb/cfg/addons/yapb`) в `extras.pk3`; всё это попадает в каталог игры вместе с клиентом.
+Ботам нужен компилятор C++20 и CMake 3.22. waf собирает только клиент и `extras.pk3`.
 
 ### waf
 ```
@@ -235,7 +268,8 @@ cmake --install build --config Release --prefix dist
 ```
 Windows x64 (`-A x64 -D64BIT=ON`), Linux и macOS (`cmake -S . -B build`) используют те же команды; на Apple Silicon
 `-DCMAKE_OSX_ARCHITECTURES=x86_64` делает сборку для Intel. Для Linux CI собирает в окружении
-[Steam Runtime](https://github.com/ValveSoftware/steam-runtime) i386, см.
+[Steam Runtime](https://github.com/ValveSoftware/steam-runtime) i386 и amd64 с `-DBUILD_BOTS=OFF` (их компилятор слишком старый
+для ботов), а ботов собирает вне них, 32- и 64-битными, из одного `3rdparty/yapb`, см.
 [.github/workflows/build.yml](.github/workflows/build.yml).
 
 ### Android
@@ -251,6 +285,7 @@ cd android
 ## Благодарности
 * [FWGS](https://github.com/FWGS) за движок, [Xash3D FWGS](https://github.com/FWGS/xash3d-fwgs), и за SDK, на котором основан
   этот код, [hlsdk-portable](https://github.com/FWGS/hlsdk-portable).
+* [YaPB Team](https://github.com/yapb/yapb) за ботов, из которых сделаны боты Day of Defeat.
 * **Valve** за Day of Defeat.
 
 ## Лицензия

@@ -320,21 +320,31 @@ def build(bld):
 
 	bld.add_subproject('game_shared freevgui cl_dll')
 
-	# the extras of the game (the pictures of the menu, the touch controls, userconfig.d) are packed to extras.pk3 in the game directory,
-	# on Android they are packed into the APK by gradle
+	# the extras of the game (the pictures of the menu, the touch controls, userconfig.d, the graphs of the bots) are packed to extras.pk3
+	# in the game directory, on Android they are packed into the APK by gradle; the configs of the bots (addons/yapb/conf) come from the
+	# submodule into the same archive, a file of the extras with the same path takes the place of a config
 	extras = bld.path.find_dir('3rdparty/dod13client-extras')
+	bots = bld.path.find_dir('3rdparty/yapb/cfg')
+	roots = [root for root in (bots, extras) if root]
 
 	if extras and not bld.env.ANDROID_APK:
 		def pack_extras(task):
 			import zipfile
 
+			files = {}
+
+			for node in task.inputs:
+				root = next(root for root in roots if node.is_child_of(root))
+				files[node.path_from(root).replace(os.sep, '/')] = node
+
 			with zipfile.ZipFile(task.outputs[0].abspath(), 'w', zipfile.ZIP_DEFLATED) as pack:
-				for node in task.inputs:
-					pack.write(node.abspath(), node.path_from(extras).replace(os.sep, '/'))
+				for name in sorted(files):
+					pack.write(files[name].abspath(), name)
 
 			return 0
 
 		bld(rule = pack_extras,
-			source = extras.ant_glob('**/*'),
+			# of the configs of the submodule only the ones of the bots, its scripts of AMX Mod X have no use in the game
+			source = [node for root in roots for node in root.ant_glob('addons/yapb/**/*' if root is bots else '**/*')],
 			target = 'extras.pk3',
 			install_path = bld.env.GAMEDIR)

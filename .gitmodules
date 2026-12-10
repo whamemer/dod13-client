@@ -10,3 +10,7 @@
 [submodule "3rdparty/ReGameDLL_DOD"]
 	path = 3rdparty/ReGameDLL_DOD
 	url = https://github.com/whamemer/ReGameDLL_DOD
+[submodule "3rdparty/yapb"]
+	path = 3rdparty/yapb
+	url = https://github.com/whamemer/yapb
+	branch = dod

@@ -40,7 +40,8 @@ The client targets **Xash3D FWGS**. GoldSrc support is kept behind `GOLDSOURCE_S
 | `game_shared/` | Voice and a few helpers shared with the server. |
 | `3rdparty/MiniUTL` | Submodule, strings, vectors and maps that the code uses instead of the STL (`CUtlString`, `CUtlVector`, `CUtlHashMap`); its sources are built into the client. |
 | `3rdparty/mainui_cpp` | Submodule, the main menu (`menu.dll`) of Xash3D FWGS; a multiplayer-only game does not get the buttons of a singleplayer game. Built by CMake next to the client. |
-| `3rdparty/dod13client-extras` | The extras of the game that are packed into `extras.pk3`: the pictures of the menu, the touch controls, `userconfig.d`. |
+| `3rdparty/dod13client-extras` | The extras of the game that are packed into `extras.pk3`: the pictures of the menu, the touch controls, `userconfig.d`, the graphs of the bots. |
+| `3rdparty/yapb` | Submodule, the bots, [YaPB for Day of Defeat](https://github.com/whamemer/yapb) (branch `dod`): CMake builds them into `dlls/`, their configs go into `extras.pk3`. |
 
 ## Build options
 
@@ -549,10 +550,13 @@ The extras (`3rdparty/dod13client-extras`) are the files that the engine looks f
 | `gfx/shell/*.bmp` | The pictures of the main menu in the style of the original game: `btns_main.bmp` (the atlas of the buttons, 3 states of 156x26 for every button), `btn_*.bmp` (the buttons that Xash3D added: touch, gamepad, gyro, favorites), `head_*.bmp` (the banners of the menus), the small controls, `conback.bmp` (the background of the console: the menu picture of Day of Defeat Beta, darkened and squeezed to the part of the image that is visible on a 16:9 screen), `strings.lst` (the texts of the menu; it sets the link of the How to Play button to the Day of Defeat page in Steam). Palette index 0 of `btns_main.bmp` has to be black: the menu fills the free space of the atlas with it. |
 | `touch.cfg`, `touch_presets/touch_whamer.cfg`, `touch/gfx/*.png` | The touch controls. `touch_presets/touch_whamer.cfg` is the layout with the commands of Day of Defeat (`prone`, `+speed` for the sprint, `+use`, `slot1..slot5`, `dropammo`, `dropobject`, `+map`, `+commandmenu`, ...); the touch options of the menu list `touch_presets` and copy the applied preset to `touch_profiles`. `touch.cfg` is what the engine reads by default: it holds the default layout of the engine in the format that the engine writes itself and ends with the line that executes the preset, then sets `touch_config_file` back to `touch.cfg`. The preset sets it to its own profile, which does not exist until the player changes something, so without the last line the next start would not find the profile and would use the layout of the engine. The changes of the player are saved to `touch.cfg` of the game directory, which wins over the packed one. The textures of the buttons are in `touch/gfx`. |
 | `userconfig.d/userconfig.cfg` | The settings that the client depends on. The engine runs `userconfig.d/*.cfg` after `config.cfg` on every start. |
+| `addons/yapb/data/graph/*.graph`, `addons/yapb/conf/ann/*.ann` | The graphs of the bots for the maps of the game and the annotations of the maps (the places to snipe, to crouch, to shoot a breakable from), with the hand edits of the graphs. The bots read them through the file system of the engine, so from the archive. |
 
 CMake packs the whole directory into `extras.pk3` (the custom target `generate_extras`, a zip archive made with `cmake -E tar`) and
-installs it to `<GAMEDIR>/`, waf does the same, so the archives of the CI hold `dod/extras.pk3`. On Android the directory is added to
-the assets of the APK in `android/app/build.gradle`. If the directory is missing, the build goes on without the extras.
+installs it to `<GAMEDIR>/`, waf does the same, so the archives of the CI hold `dod/extras.pk3`. The configs of the bots
+(`3rdparty/yapb/cfg/addons/yapb`: `yapb.cfg`, the names, the difficulty, the translations) go into the same archive from the
+submodule; a file of the extras with the same path takes the place of a config. On Android the directory is added to the assets of
+the APK in `android/app/build.gradle`. If the directory is missing, the build goes on without the extras.
 
 ## Differences from hlsdk-portable
 
@@ -613,7 +617,8 @@ the assets of the APK in `android/app/build.gradle`. If the directory is missing
 | `game_shared/` | Голос и несколько помощников, общих с сервером. |
 | `3rdparty/MiniUTL` | Подмодуль: строки, векторы и словари, которые код использует вместо STL (`CUtlString`, `CUtlVector`, `CUtlHashMap`); его исходники собираются в клиент. |
 | `3rdparty/mainui_cpp` | Подмодуль: главное меню (`menu.dll`) Xash3D FWGS; у игры только для мультиплеера нет кнопок однопользовательской игры. Собирается CMake рядом с клиентом. |
-| `3rdparty/dod13client-extras` | Extras игры, которые упаковываются в `extras.pk3`: картинки меню, сенсорное управление, `userconfig.d`. |
+| `3rdparty/dod13client-extras` | Extras игры, которые упаковываются в `extras.pk3`: картинки меню, сенсорное управление, `userconfig.d`, графы ботов. |
+| `3rdparty/yapb` | Подмодуль, боты, [YaPB для Day of Defeat](https://github.com/whamemer/yapb) (ветка `dod`): CMake собирает их в `dlls/`, их конфиги попадают в `extras.pk3`. |
 
 ## Параметры сборки
 
@@ -1145,10 +1150,13 @@ Extras (`3rdparty/dod13client-extras`) это файлы, которые дви�
 | `gfx/shell/*.bmp` | Картинки главного меню в стиле оригинальной игры: `btns_main.bmp` (атлас кнопок, 3 состояния по 156x26 на каждую кнопку), `btn_*.bmp` (кнопки, которые добавил Xash3D: сенсорное управление, геймпад, гироскоп, избранное), `head_*.bmp` (баннеры меню), мелкие элементы управления, `conback.bmp` (фон консоли: картинка меню Day of Defeat Beta, затемнённая и сжатая до той части изображения, которая видна на экране 16:9), `strings.lst` (тексты меню; он задаёт ссылку кнопки How to Play на страницу Day of Defeat в Steam). Индекс палитры 0 у `btns_main.bmp` должен быть чёрным: меню заполняет им свободное место атласа. |
 | `touch.cfg`, `touch_presets/touch_whamer.cfg`, `touch/gfx/*.png` | Сенсорное управление. `touch_presets/touch_whamer.cfg` это раскладка с командами Day of Defeat (`prone`, `+speed` для спринта, `+use`, `slot1..slot5`, `dropammo`, `dropobject`, `+map`, `+commandmenu`, ...); настройки сенсорного управления в меню перечисляют `touch_presets` и копируют применённый пресет в `touch_profiles`. `touch.cfg` это то, что движок читает по умолчанию: в нём раскладка движка по умолчанию в формате, который движок пишет сам, и в конце строка, выполняющая пресет, а затем возвращающая `touch_config_file` в `touch.cfg`. Пресет ставит его на свой профиль, которого нет, пока игрок ничего не изменил, поэтому без последней строки следующий запуск не нашёл бы профиль и взял бы раскладку движка. Изменения игрока сохраняются в `touch.cfg` каталога игры, который главнее упакованного. Текстуры кнопок лежат в `touch/gfx`. |
 | `userconfig.d/userconfig.cfg` | Настройки, от которых зависит клиент. Движок выполняет `userconfig.d/*.cfg` после `config.cfg` при каждом запуске. |
+| `addons/yapb/data/graph/*.graph`, `addons/yapb/conf/ann/*.ann` | Графы ботов для карт игры и разметка карт (места для снайпера, для приседания, для стрельбы по разрушаемому объекту), с ручными правками графов. Боты читают их через файловую систему движка, то есть из архива. |
 
 CMake упаковывает весь каталог в `extras.pk3` (пользовательская цель `generate_extras`, zip-архив, сделанный через
-`cmake -E tar`) и устанавливает его в `<GAMEDIR>/`, waf делает то же, поэтому архивы CI содержат `dod/extras.pk3`. На Android
-каталог добавляется в assets APK в `android/app/build.gradle`. Если каталога нет, сборка идёт дальше без extras.
+`cmake -E tar`) и устанавливает его в `<GAMEDIR>/`, waf делает то же, поэтому архивы CI содержат `dod/extras.pk3`. Конфиги ботов
+(`3rdparty/yapb/cfg/addons/yapb`: `yapb.cfg`, имена, сложность, переводы) попадают в тот же архив из подмодуля; файл extras с тем
+же путём заменяет конфиг. На Android каталог добавляется в assets APK в `android/app/build.gradle`. Если каталога нет, сборка идёт
+дальше без extras.
 
 ## Отличия от hlsdk-portable
 

@@ -58,6 +58,14 @@ option(LTO "Enable interprocedural optimization" OFF)
 option(POLLY "Enable pollyhedral optimization" OFF)
 option(ANDROID_APK "Enable APK styled deploy" OFF)
 
+# the bots (YaPB for Day of Defeat, 3rdparty/yapb) are a server library that loads the library of the game: the engine starts them with
+# -dll. They need C++20 and CMake 3.22; on Android the APK has no way to give the engine -dll yet
+if(${CMAKE_SYSTEM_NAME} STREQUAL "Android")
+	option(BUILD_BOTS "Build the bots (YaPB), they are installed into dlls of the game directory" OFF)
+else()
+	option(BUILD_BOTS "Build the bots (YaPB), they are installed into dlls of the game directory" ON)
+endif()
+
 if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
 	set(CMAKE_INSTALL_PREFIX "")
 endif()
@@ -262,7 +270,22 @@ if(BUILD_SERVER)
 	add_server_project()
 endif()
 
-if(NOT BUILD_CLIENT AND NOT BUILD_MAINUI AND NOT BUILD_SERVER)
+# The bots (YaPB) are a project of their own too: the names that put the library to dod/dlls, next to the library of the game it
+# loads, stay in the scope of the function
+function(add_bots_project)
+	set(GAME_DIR "${GAMEDIR}")
+	set(SERVER_INSTALL_DIR "dlls")
+	set(YAPB_64BIT ${64BIT} CACHE BOOL "Build as 64-bit binary" FORCE)
+	set(YAPB_WITH_AMXX OFF CACHE BOOL "Build AMX Mod X module (i386 only)" FORCE)
+	add_subdirectory(3rdparty/yapb)
+endfunction()
+
+if(BUILD_BOTS)
+	message(STATUS "Building the bots enabled")
+	add_bots_project()
+endif()
+
+if(NOT BUILD_CLIENT AND NOT BUILD_MAINUI AND NOT BUILD_SERVER AND NOT BUILD_BOTS)
 	message(FATAL_ERROR "Nothing to build")
 endif()
 
@@ -279,27 +302,62 @@ endif()
 # (assets of android/app/build.gradle), the engine reads them from there.
 set(EXTRAS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/dod13client-extras")
 
+# the configs of the bots (addons/yapb/conf) come from the submodule into the same archive; their graphs and the annotations of the maps
+# are in the extras. They are packed when the submodule is there, built or not: the bots of Linux are built out of the steam runtime
+set(EXTRAS_SOURCES "")
+
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/yapb/cfg")
+	list(APPEND EXTRAS_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/yapb/cfg")
+endif()
+list(APPEND EXTRAS_SOURCES "${EXTRAS_DIR}")
+
 if(EXISTS "${EXTRAS_DIR}" AND NOT ${CMAKE_SYSTEM_NAME} STREQUAL "Android")
 	# the build looks for new files of the extras by itself when CMake can do it
 	if(NOT ${CMAKE_VERSION} VERSION_LESS "3.12.0")
 		set(EXTRAS_GLOB_ARGS CONFIGURE_DEPENDS)
 	endif()
 
-	file(GLOB_RECURSE EXTRAS_FILES RELATIVE "${EXTRAS_DIR}" ${EXTRAS_GLOB_ARGS} "${EXTRAS_DIR}/*")
-	file(GLOB_RECURSE EXTRAS_PATHS ${EXTRAS_GLOB_ARGS} "${EXTRAS_DIR}/*")
+	set(EXTRAS_FILES "")
+	set(EXTRAS_PATHS "")
+
+	foreach(SOURCE IN LISTS EXTRAS_SOURCES)
+		# of the configs of the submodule only the ones of the bots, its scripts of AMX Mod X have no use in the game
+		if(SOURCE STREQUAL EXTRAS_DIR)
+			set(SOURCE_GLOB "${SOURCE}/*")
+		else()
+			set(SOURCE_GLOB "${SOURCE}/addons/yapb/*")
+		endif()
+
+		file(GLOB_RECURSE SOURCE_FILES RELATIVE "${SOURCE}" ${EXTRAS_GLOB_ARGS} "${SOURCE_GLOB}")
+		file(GLOB_RECURSE SOURCE_PATHS ${EXTRAS_GLOB_ARGS} "${SOURCE_GLOB}")
+		list(APPEND EXTRAS_FILES ${SOURCE_FILES})
+		list(APPEND EXTRAS_PATHS ${SOURCE_PATHS})
+	endforeach()
+
+	# a file of the extras with the path of a file of the configs takes its place (the extras are copied after the configs)
+	list(REMOVE_DUPLICATES EXTRAS_FILES)
 
 	if(EXTRAS_FILES)
 		set(EXTRAS_OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/extras.pk3")
 		set(EXTRAS_LIST "${CMAKE_CURRENT_BINARY_DIR}/extras.txt")
+		set(EXTRAS_STAGE "${CMAKE_CURRENT_BINARY_DIR}/extras")
 
 		# one file per line, no directories: the engine does not need their entries in the archive
 		string(REPLACE ";" "\n" EXTRAS_LIST_TEXT "${EXTRAS_FILES}")
 		file(WRITE "${EXTRAS_LIST}" "${EXTRAS_LIST_TEXT}\n")
 
+		# the sources are put together in one directory of the build, the archive is made from there
+		set(EXTRAS_STAGE_COMMANDS COMMAND ${CMAKE_COMMAND} -E remove_directory "${EXTRAS_STAGE}")
+
+		foreach(SOURCE IN LISTS EXTRAS_SOURCES)
+			list(APPEND EXTRAS_STAGE_COMMANDS COMMAND ${CMAKE_COMMAND} -E copy_directory "${SOURCE}" "${EXTRAS_STAGE}")
+		endforeach()
+
 		add_custom_command(
 			OUTPUT "${EXTRAS_OUTPUT}"
-			COMMAND ${CMAKE_COMMAND} -E tar cf "${EXTRAS_OUTPUT}" --format=zip "--files-from=${EXTRAS_LIST}"
-			WORKING_DIRECTORY "${EXTRAS_DIR}"
+			${EXTRAS_STAGE_COMMANDS}
+			COMMAND ${CMAKE_COMMAND} -E chdir "${EXTRAS_STAGE}" ${CMAKE_COMMAND} -E tar cf "${EXTRAS_OUTPUT}" --format=zip "--files-from=${EXTRAS_LIST}"
+			WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
 			DEPENDS ${EXTRAS_PATHS} "${EXTRAS_LIST}"
 			COMMENT "Packing extras.pk3"
 			VERBATIM
