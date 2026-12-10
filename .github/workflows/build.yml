@@ -195,13 +195,13 @@ jobs:
         path: android/app/build/outputs/apk/debug/*.apk
 
   macos:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 60
     # Nobody has run this build on a Mac: the first runs of the CI are its test. A failure of it does not fail the whole run and does
     # not stop the release, the release takes the archives that were built.
     continue-on-error: true
-    # macos-latest is a machine with Apple Silicon: arm64 is the native build, x86_64 is made for the engine that runs on Intel. Both
-    # are built on one machine, the machines of macOS are often short; a failed arm64 does not stop x86_64
+    # A machine with Intel: GitHub is short of the ones with Apple Silicon (the job of macos-latest was dropped unstarted), x86_64 is
+    # the native build, arm64 is made for Apple Silicon. Both are built on one machine; a failed arm64 does not stop x86_64
     steps:
     - name: Checkout
       uses: actions/checkout@v4
@@ -218,7 +218,7 @@ jobs:
     - name: Build arm64
       id: build_arm64
       run: |
-        cmake -DCMAKE_BUILD_TYPE=Release -B build_arm64 -S . -DCMAKE_INSTALL_PREFIX="$PWD/dist_arm64"
+        cmake -DCMAKE_BUILD_TYPE=Release -B build_arm64 -S . -DCMAKE_INSTALL_PREFIX="$PWD/dist_arm64" -DCMAKE_OSX_ARCHITECTURES=arm64
         cmake --build build_arm64 --target all --parallel 4
         cmake --build build_arm64 --target install
     # strip changes the libraries after the linker has signed them, and Apple Silicon does not load a library with a broken signature
