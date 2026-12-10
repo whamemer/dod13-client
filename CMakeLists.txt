@@ -277,6 +277,14 @@ function(add_bots_project)
 	set(SERVER_INSTALL_DIR "dlls")
 	set(YAPB_64BIT ${64BIT} CACHE BOOL "Build as 64-bit binary" FORCE)
 	set(YAPB_WITH_AMXX OFF CACHE BOOL "Build AMX Mod X module (i386 only)" FORCE)
+
+	# YaPB takes its flags and the suffix of its name from the processor; on a Mac that builds for another one
+	# (CMAKE_OSX_ARCHITECTURES) it is the processor of the target
+	list(LENGTH CMAKE_OSX_ARCHITECTURES OSX_ARCH_COUNT)
+	if(APPLE AND OSX_ARCH_COUNT EQUAL 1)
+		set(CMAKE_SYSTEM_PROCESSOR "${CMAKE_OSX_ARCHITECTURES}")
+	endif()
+
 	add_subdirectory(3rdparty/yapb)
 endfunction()
 
