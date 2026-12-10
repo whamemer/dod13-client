@@ -52,7 +52,6 @@ project (DOD13-CLIENT)
 # USER DEFINES \
 ################\
 option(BUILD_CLIENT "Build client dll" ON)
-option(BUILD_MAINUI "Build the main menu library (menu), it is loaded instead of the menu of the engine" ON)
 option(BUILD_SERVER "Build the server library (dod) from the submodule 3rdparty/ReGameDLL_DOD" ON)
 option(LTO "Enable interprocedural optimization" OFF)
 option(POLLY "Enable pollyhedral optimization" OFF)
@@ -232,25 +231,6 @@ if(BUILD_CLIENT)
 	add_subdirectory(cl_dll)
 endif()
 
-if(BUILD_MAINUI)
-	message(STATUS "Building main menu enabled")
-
-	# the fonts of the menu are drawn with stb_truetype outside of Windows (GDI there), so FreeType is not needed
-	if(NOT WIN32)
-		set(MAINUI_USE_STB ON CACHE BOOL "Use stb_truetype.h for rendering(*nix-only)" FORCE)
-	endif()
-
-	if(WIN32)
-		# the install rule of mainui_cpp copies the import library menu.lib to cl_dlls too, the menu is installed here
-		# without it: the subdirectory is out of "all" and of the install, the target itself is built with "all"
-		add_subdirectory(3rdparty/mainui_cpp EXCLUDE_FROM_ALL)
-		set_target_properties(menu PROPERTIES EXCLUDE_FROM_ALL OFF)
-		install(TARGETS menu RUNTIME DESTINATION "${GAMEDIR}/${CLIENT_INSTALL_DIR}")
-	else()
-		add_subdirectory(3rdparty/mainui_cpp)
-	endif()
-endif()
-
 # The server is a project of its own (hlsdk-portable too): its mod_options.txt and its cmake modules, the library goes to
 # dod/dlls. Its LibraryNaming.cmake is a copy of ours, so include_guard does not skip it, and its checks skip a group that
 # was found here already: the groups are unset in the scope of the function, the client keeps them.
@@ -292,7 +272,7 @@ if(BUILD_BOTS)
 	add_bots_project()
 endif()
 
-if(NOT BUILD_CLIENT AND NOT BUILD_MAINUI AND NOT BUILD_SERVER AND NOT BUILD_BOTS)
+if(NOT BUILD_CLIENT AND NOT BUILD_SERVER AND NOT BUILD_BOTS)
 	message(FATAL_ERROR "Nothing to build")
 endif()
 

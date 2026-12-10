@@ -240,7 +240,7 @@ if (USE_STATIC_FREEVGUI AND NOT WIN32)
 	target_compile_definitions(dodfont PRIVATE DOD_FONTPLAT)
 	set_target_properties(dodfont PROPERTIES
 		POSITION_INDEPENDENT_CODE 1
-		INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/../freevgui;${CMAKE_CURRENT_SOURCE_DIR}/../3rdparty/mainui_cpp/font")
+		INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/../freevgui;${CMAKE_CURRENT_SOURCE_DIR}/../external/stb")
 	target_sources(${CLDLL_LIBRARY} PRIVATE $<TARGET_OBJECTS:dodfont>)
 	target_compile_definitions(${CLDLL_LIBRARY} PRIVATE DOD_FONTPLAT)
 endif()

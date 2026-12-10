@@ -234,7 +234,7 @@ jobs:
         find . -type f | sort
         file cl_dlls/*.dylib dlls/*.dylib
         test -f extras.pk3
-        ls cl_dlls/client_*.dylib cl_dlls/menu_*.dylib dlls/dod*.dylib dlls/yapb_*.dylib
+        ls cl_dlls/client_*.dylib dlls/dod*.dylib dlls/yapb_*.dylib
     - name: Upload macos arm64 artifact
       if: ${{ !cancelled() && steps.sign_arm64.outcome == 'success' }}
       uses: actions/upload-artifact@v4
@@ -262,7 +262,7 @@ jobs:
         find . -type f | sort
         file cl_dlls/*.dylib dlls/*.dylib
         test -f extras.pk3
-        ls cl_dlls/client_*.dylib cl_dlls/menu_*.dylib dlls/dod*.dylib dlls/yapb_*.dylib
+        ls cl_dlls/client_*.dylib dlls/dod*.dylib dlls/yapb_*.dylib
     - name: Upload macos x64 artifact
       if: ${{ !cancelled() && steps.sign_x64.outcome == 'success' }}
       uses: actions/upload-artifact@v4
@@ -316,7 +316,7 @@ jobs:
         } > notes.md
         cat >> notes.md <<'NOTES'
         Unpack the archive into the directory of the engine, next to the `valve` and `dod` folders of the original game, so that
-        `client.dll` (or `client.so`) and `menu.dll` land in `dod/cl_dlls/`, the server `dod.dll` (or `dod.so`) of
+        `client.dll` (or `client.so`) lands in `dod/cl_dlls/`, the server `dod.dll` (or `dod.so`) of
         [ReGameDLL_DOD](https://github.com/whamemer/ReGameDLL_DOD) and the bots (`yapb.dll` or `yapb.so`) in `dod/dlls/` and
         `extras.pk3` in `dod/`. The bots start with `-dll dlls/yapb.dll` (Windows and Linux 32-bit: `-dll dlls/yapb.so`) or
         `-dll @yapb` (64-bit and macOS), see [Bots](https://github.com/${{ github.repository }}#bots). See the
@@ -326,7 +326,7 @@ jobs:
         * `windows_x64`, `linux` (32-bit) and `linux_x64` are built by the CI and not tested yet.
         * `macos_arm64` and `macos_x64` (Apple Silicon and Intel) are built by the CI and not tested yet; a macOS archive is here only
           if its build passed.
-        * `android` is a debug APK (arm64-v8a and armeabi-v7a) with the client, the server, the bots, the menu and the extras inside. It
+        * `android` is a debug APK (arm64-v8a and armeabi-v7a) with the client, the server, the bots and the extras inside. It
           starts the game with the bots in the installed Xash3D FWGS app and is checked on a phone.
         NOTES
         shopt -s nullglob

@@ -30,7 +30,7 @@ is built with the client and comes in the same archives.
 ## Download
 Builds are published on the [Releases](https://github.com/whamemer/dod13-client/releases) page: `windows` (32-bit), `windows_x64`,
 `linux` (32-bit), `linux_x64` and, if their build passed, `macos_arm64` and `macos_x64`, each archive holds the `dod` folder that goes next to the engine, with the client (`dod/cl_dlls/client.dll`, or
-`client.so`), the main menu (`dod/cl_dlls/menu.dll`, or `menu.so`), the server (`dod/dlls/dod.dll`, or `dod.so`), the bots
+`client.so`), the server (`dod/dlls/dod.dll`, or `dod.so`), the bots
 (`dod/dlls/yapb.dll`, or `yapb.so`, see [Bots](#bots)) and the extras (`dod/extras.pk3`, with the configs and the graphs of the
 bots).
 
@@ -38,13 +38,14 @@ bots).
 1. Get the [latest developer build of Xash3D FWGS](https://github.com/FWGS/xash3d-fwgs/releases/tag/continuous) and unpack it.
 2. You have to own [Day of Defeat on Steam](https://store.steampowered.com/app/30/Day_of_Defeat/). Copy the `valve` and `dod`
    folders from your Steam installation into the Xash3D FWGS directory. The game files are not distributed with this project.
-3. Unpack the build into the same directory, so that `client.dll` and `menu.dll` land in `dod/cl_dlls/`, `dod.dll` in `dod/dlls/`
-   and `extras.pk3` in `dod/`. The server of the archive replaces the original one; keep a copy of the original `dod/dlls` if you
-   want to go back to it.
+3. Unpack the build into the same directory, so that `client.dll` lands in `dod/cl_dlls/`, `dod.dll` in `dod/dlls/` and
+   `extras.pk3` in `dod/`. The server of the archive replaces the original one; keep a copy of the original `dod/dlls` if you
+   want to go back to it. The main menu is the one of the engine: delete `dod/cl_dlls/menu.dll` left by an older build, it
+   is loaded instead of the menu of the engine.
 4. Run `xash3d.exe -game dod`.
 
 On **Android** install the APK next to the Xash3D FWGS app: it declares itself as a mod of that app (`su.xash.engine.MOD`). The
-client, the menu, the server, the bots and the extras are inside the APK, the game files of the original game (`valve`, `dod`) are not.
+client, the server, the bots and the extras are inside the APK, the game files of the original game (`valve`, `dod`) are not.
 
 ### Bots
 The bots are [YaPB for Day of Defeat](https://github.com/whamemer/yapb), a server library that loads the library of the game
@@ -96,7 +97,7 @@ client is installed. Every fix of a bug of the original game has its own macro (
 [cl_dll/readme.md](cl_dll/readme.md#fixes-of-the-bugs-of-the-original-game). The server has its own `mod_options.txt` in
 `3rdparty/ReGameDLL_DOD`.
 
-CMake also builds the main menu (`menu.dll`, option `BUILD_MAINUI`, `-DBUILD_MAINUI=OFF` turns it off), the server from the
+CMake also builds the server from the
 submodule `3rdparty/ReGameDLL_DOD` (`dod.dll` in `dod/dlls`, option `BUILD_SERVER`, `-DBUILD_SERVER=OFF` turns it off), the bots
 from the submodule `3rdparty/yapb` (`yapb.dll` in `dod/dlls`, option `BUILD_BOTS`) and packs
 `3rdparty/dod13client-extras` with the configs of the bots (`3rdparty/yapb/cfg/addons/yapb`) into `extras.pk3`; all of them end
@@ -131,7 +132,7 @@ cd android
 ./gradlew assembleDebug
 ```
 It needs JDK 17, Android SDK 34, NDK 26.1.10909125 and CMake 3.22.1 (see `android/app/build.gradle`). The APK is
-`android/app/build/outputs/apk/debug/app-debug.apk`. It holds the client, the menu, the server and the bots for arm64-v8a and armeabi-v7a,
+`android/app/build/outputs/apk/debug/app-debug.apk`. It holds the client, the server and the bots for arm64-v8a and armeabi-v7a,
 and the extras with the configs of the bots as its assets (the engine mounts them as the files of the game). `assembleRelease` makes an APK that is not signed, so the
 debug one is what the CI publishes. The APK is checked on a phone.
 
@@ -182,20 +183,21 @@ Day of Defeat из Steam-версии игры. Он заменяет `client.dl
 ## Загрузка
 Сборки публикуются на странице [Releases](https://github.com/whamemer/dod13-client/releases): `windows` (32 бита), `windows_x64`,
 `linux` (32 бита), `linux_x64` и, если их сборка прошла, `macos_arm64` и `macos_x64`. В каждом архиве лежит папка `dod`, которая кладётся рядом с движком, с клиентом (`dod/cl_dlls/client.dll` или
-`client.so`), главным меню (`dod/cl_dlls/menu.dll` или `menu.so`), сервером (`dod/dlls/dod.dll` или `dod.so`), ботами
+`client.so`), сервером (`dod/dlls/dod.dll` или `dod.so`), ботами
 (`dod/dlls/yapb.dll` или `yapb.so`, см. [Боты](#боты)) и extras (`dod/extras.pk3`, с конфигами и графами ботов).
 
 ## Установка
 1. Скачайте [последнюю developer-сборку Xash3D FWGS](https://github.com/FWGS/xash3d-fwgs/releases/tag/continuous) и распакуйте её.
 2. У вас должна быть [Day of Defeat в Steam](https://store.steampowered.com/app/30/Day_of_Defeat/). Скопируйте папки `valve` и
    `dod` из установки Steam в каталог Xash3D FWGS. Файлы игры вместе с проектом не распространяются.
-3. Распакуйте сборку в тот же каталог так, чтобы `client.dll` и `menu.dll` оказались в `dod/cl_dlls/`, `dod.dll` в `dod/dlls/`, а
+3. Распакуйте сборку в тот же каталог так, чтобы `client.dll` оказался в `dod/cl_dlls/`, `dod.dll` в `dod/dlls/`, а
    `extras.pk3` в `dod/`. Сервер из архива заменяет оригинальный; сохраните копию оригинальной `dod/dlls`, если захотите к нему
-   вернуться.
+   вернуться. Главное меню берётся из движка: удалите `dod/cl_dlls/menu.dll`, оставшийся от старой сборки, иначе он
+   загрузится вместо меню движка.
 4. Запустите `xash3d.exe -game dod`.
 
 На **Android** установите APK рядом с приложением Xash3D FWGS: он объявляет себя модом этого приложения (`su.xash.engine.MOD`).
-Клиент, меню, сервер, боты и extras находятся внутри APK, файлов оригинальной игры (`valve`, `dod`) в нём нет.
+Клиент, сервер, боты и extras находятся внутри APK, файлов оригинальной игры (`valve`, `dod`) в нём нет.
 
 ### Боты
 Боты — это [YaPB для Day of Defeat](https://github.com/whamemer/yapb), серверная библиотека, которая загружает библиотеку игры
@@ -246,7 +248,7 @@ git clone https://github.com/whamemer/dod13-client --recursive
 [cl_dll/readme.md](cl_dll/readme.md#исправления-багов-оригинальной-игры). У сервера свой `mod_options.txt` в
 `3rdparty/ReGameDLL_DOD`.
 
-CMake также собирает главное меню (`menu.dll`, параметр `BUILD_MAINUI`, `-DBUILD_MAINUI=OFF` отключает его), сервер из подмодуля
+CMake также собирает сервер из подмодуля
 `3rdparty/ReGameDLL_DOD` (`dod.dll` в `dod/dlls`, параметр `BUILD_SERVER`, `-DBUILD_SERVER=OFF` отключает его), ботов из подмодуля
 `3rdparty/yapb` (`yapb.dll` в `dod/dlls`, параметр `BUILD_BOTS`) и упаковывает `3rdparty/dod13client-extras`
 вместе с конфигами ботов (`3rdparty/yapb/cfg/addons/yapb`) в `extras.pk3`; всё это попадает в каталог игры вместе с клиентом.
@@ -280,7 +282,7 @@ cd android
 ./gradlew assembleDebug
 ```
 Нужны JDK 17, Android SDK 34, NDK 26.1.10909125 и CMake 3.22.1 (см. `android/app/build.gradle`). APK лежит в
-`android/app/build/outputs/apk/debug/app-debug.apk`. В нём клиент, меню, сервер и боты для arm64-v8a и armeabi-v7a, а extras с конфигами
+`android/app/build/outputs/apk/debug/app-debug.apk`. В нём клиент, сервер и боты для arm64-v8a и armeabi-v7a, а extras с конфигами
 ботов это его assets (движок монтирует их как файлы игры). `assembleRelease` делает неподписанный APK, поэтому CI публикует debug-вариант. APK
 проверен на телефоне.
 
